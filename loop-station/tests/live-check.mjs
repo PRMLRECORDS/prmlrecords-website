@@ -98,16 +98,22 @@ try {
     scripts: [...document.scripts].map(s => s.src).filter(Boolean),
     appLinks: [...document.querySelectorAll('a[data-prml-event="looper_launch_click"]')].map(a => a.getAttribute('href')),
     feedback: !!document.querySelector('#ls-feedback-form'), fontRubik: document.fonts.check('16px "Rubik Mono One"'),
-    privacy: [...document.querySelectorAll('a')].some(a => a.getAttribute('href') === '../privacypolicy.html#cookies')
+    privacy: [...document.querySelectorAll('a')].some(a => a.getAttribute('href') === '../privacypolicy.html#cookies'),
+    adsenseMeta: document.querySelector('meta[name="google-adsense-account"]')?.content || ''
   }))()`);
   check('LIVE landing page is the new Loop Station release', landing.title.includes('PRML Loop Station') && landing.h1.includes('MAKE A LOOP') && landing.css && landing.fontRubik, landing);
   check('LIVE landing has no horizontal overflow at 1440', landing.width === 1440 && landing.scrollWidth <= landing.width, landing);
   check('LIVE analytics is consent-gated before choice', landing.consent && landing.gtag === 'undefined' && landing.fbq === 'undefined' && !landing.scripts.some((s) => /googletagmanager|facebook/.test(s)), landing);
   check('LIVE landing links to the app and feedback form', landing.appLinks.length >= 2 && landing.appLinks.every((h) => h.startsWith('./app/')) && landing.feedback && landing.privacy, landing);
+  check('LIVE landing carries the AdSense ownership meta tag', landing.adsenseMeta === 'ca-pub-6350346617000948', landing.adsenseMeta);
   await shot('live-landing-desktop.png');
 
-  const ads = await evaluate(`fetch('/ads.txt', {cache:'no-store'}).then(r => r.text()).then(t => ({status:200,text:t.trim()}))`);
+  const guides = await evaluate(`Promise.all([...document.querySelectorAll('.ls-note')].map(async a => { const r = await fetch(a.href); const t = await r.text(); return { href: a.getAttribute('href'), status: r.status, hasHeading: /<h1[\\s>]/.test(t) }; }))`);
+  check('LIVE Field Notes guides return 200 with real article pages', guides.length === 3 && guides.every((g) => g.status === 200 && g.hasHeading), guides);
+
+  const ads = await evaluate(`fetch('/ads.txt', {cache:'no-store'}).then(async r => ({status:r.status, type:r.headers.get('content-type') || '', text:(await r.text()).trim()}))`);
   check('LIVE ads.txt still authorizes the existing AdSense publisher', ads.text === 'google.com, pub-6350346617000948, DIRECT, f08c47fec0942fa0', ads);
+  check('LIVE ads.txt is served as plain text', /text\/plain/.test(ads.type), ads.type);
 
   await navigate(`${SITE}/loop-station/app/?deploy=${cacheBust}`);
   await waitFor(`!!window.__PRML__ && document.querySelectorAll('.loop-card').length === 5`, 20000);
@@ -124,12 +130,14 @@ try {
     hasNavLink: [...document.querySelectorAll('.nav2__links a')].some(a => /loop-station/.test(a.getAttribute('href') || '')),
     hasHeroCta: [...document.querySelectorAll('.hero__ctas a')].some(a => /loop-station/.test(a.getAttribute('href') || '')),
     hasAdsense: !!document.querySelector('script[src*="adsbygoogle"]'),
+    adsenseMeta: document.querySelector('meta[name="google-adsense-account"]')?.content || '',
     hasMetaPixel: typeof window.fbq === 'function',
     hasGa4: typeof window.gtag === 'function',
     title: document.title
   })`);
   check('LIVE homepage links to the Loop Station in nav and hero', home.hasNavLink && home.hasHeroCta, home);
   check('LIVE homepage keeps GA4 and Meta Pixel but not AdSense', !home.hasAdsense && home.hasMetaPixel && home.hasGa4, home);
+  check('LIVE homepage carries the AdSense ownership meta tag', home.adsenseMeta === 'ca-pub-6350346617000948', home.adsenseMeta);
 
   const adScope = await evaluate(`Promise.all([
     fetch('/media.html', {cache:'no-store'}).then(r => r.text()).then(t => t.includes('adsbygoogle.js?client=ca-pub-6350346617000948')),
