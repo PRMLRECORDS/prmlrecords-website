@@ -8,6 +8,10 @@ Published paths:
 - `/loop-station/guides/` — three original Field Notes:
   browser audio-interface setup, wet/dry/Both exports, and the MPC 3 Desktop
   VST3 test guide
+- `/blog/` — the public blog now renders those three guides as crawlable
+  articles instead of an empty “Blog coming soon” state. The old remote blog
+  API remains an optional enhancement and replaces them only when it returns
+  real posts.
 
 ## Measurement (consent-gated)
 

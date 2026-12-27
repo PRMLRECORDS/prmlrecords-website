@@ -147,6 +147,19 @@ try {
   ]).then(([media, blog, contact, shop]) => ({ media, blog, contact, shop }))`);
   check('LIVE AdSense loader is scoped to media/blog, not contact/shop', adScope.media && adScope.blog && !adScope.contact && !adScope.shop, adScope);
 
+  await navigate(`${SITE}/blog/`);
+  await waitFor(`document.querySelectorAll('#all-posts .blog-card').length >= 3`, 15000);
+  const blog = await evaluate(`({
+    cards: document.querySelectorAll('#all-posts .blog-card').length,
+    titles: [...document.querySelectorAll('#all-posts .bc-title')].map(e => e.textContent.trim()),
+    comingSoon: document.body.innerText.includes('Blog coming soon'),
+    links: [...document.querySelectorAll('#all-posts .blog-card')].map(a => a.getAttribute('href')),
+    hasAdsense: !!document.querySelector('script[src*="adsbygoogle"]')
+  })`);
+  check('LIVE blog shows real launch articles instead of an empty state', blog.cards >= 3 && !blog.comingSoon && blog.titles.some(t => /MPC 3 Desktop/.test(t)) && blog.titles.some(t => /audio interface/i.test(t)), blog);
+  check('LIVE blog cards point into the published Field Notes', blog.links.every((h) => /loop-station\/guides\//.test(h)), blog.links);
+  check('LIVE blog is the only ad-enabled page area verified in this check', blog.hasAdsense, blog.hasAdsense);
+
   const privacy = await evaluate(`fetch('/privacypolicy.html', {cache:'no-store'}).then(r=>r.text()).then(t => ({hasId: t.includes('id="cookies"'), hasLoop: t.includes('Loop Station measurement'), hasMeta: t.includes('Meta Pixel')}))`);
   check('LIVE privacy policy discloses Loop Station measurement and Meta Pixel', privacy.hasId && privacy.hasLoop && privacy.hasMeta, privacy);
 

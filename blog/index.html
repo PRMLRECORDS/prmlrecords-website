@@ -123,7 +123,34 @@ setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(
 </div>
 
 <div class="blog-grid" id="all-posts">
-  <div class="no-posts">Loading posts...</div>
+  <!-- Static, crawlable launch articles: the journal API is an optional enhancement. -->
+  <a class="blog-card" href="../loop-station/guides/audio-interface-browser-recording.html" style="text-decoration:none">
+    <div class="bc-img bc-img--empty"></div>
+    <div class="bc-body">
+      <div class="bc-cat">Field Notes · Setup</div>
+      <div class="bc-title">Use an audio interface in your browser</div>
+      <div class="bc-excerpt">Inputs, outputs, channel choice, and device-reported latency — a practical setup guide for recording through an interface in Chrome or Edge.</div>
+      <div class="bc-date">December 27, 2026 · PRML RECORDS</div>
+    </div>
+  </a>
+  <a class="blog-card" href="../loop-station/guides/wet-dry-loop-exports.html" style="text-decoration:none">
+    <div class="bc-img bc-img--empty"></div>
+    <div class="bc-body">
+      <div class="bc-cat">Field Notes · Saving</div>
+      <div class="bc-title">With FX, without FX, or both?</div>
+      <div class="bc-excerpt">What the finished mix, the clean mix, and the Both ZIP actually contain — and how to choose the right copy for the next step.</div>
+      <div class="bc-date">December 27, 2026 · PRML RECORDS</div>
+    </div>
+  </a>
+  <a class="blog-card" href="../loop-station/guides/mpc-3-desktop-test.html" style="text-decoration:none">
+    <div class="bc-img bc-img--empty"></div>
+    <div class="bc-body">
+      <div class="bc-cat">Field Notes · MPC</div>
+      <div class="bc-title">Test the Loop Station VST3 in MPC 3 Desktop</div>
+      <div class="bc-excerpt">The scan steps, the Simple view, all three save checks, and exactly what to report if MPC will not load the unsigned test build.</div>
+      <div class="bc-date">December 27, 2026 · PRML RECORDS</div>
+    </div>
+  </a>
 </div>
 
 <!-- EMAIL STRIP + FOOTER from main site -->
@@ -297,17 +324,18 @@ let activeFilter = '';
 async function init(){
   const GAS = localStorage.getItem('prml_gas_url') || (typeof GAS_URL !== 'undefined' ? GAS_URL : '');
   if(!GAS || GAS.includes('PASTE_YOUR')){
-    document.getElementById('all-posts').innerHTML = '<div class="no-posts">Blog coming soon. Check back shortly.</div>';
+    // Keep the static launch articles already present in #all-posts.
     return;
   }
   try{
     const r = await fetch(GAS+'?action=getPosts&limit=50&published=true');
     const d = await r.json();
     allPosts = d.posts || [];
+    if(!allPosts.length) return; // keep the static launch articles
     buildFilters();
     renderPosts(allPosts);
   } catch(e){
-    document.getElementById('all-posts').innerHTML = '<div class="no-posts">Unable to load posts right now. Try again soon.</div>';
+    // Keep the readable static launch articles rather than showing an empty state.
   }
 }
 
@@ -345,7 +373,7 @@ function renderPosts(posts){
     </a>`).join('');
 }
 
-init();
+window.addEventListener('DOMContentLoaded', init);
 </script>
 <script src="../js/cookie-consent.js" defer></script>
 <script src="/js/cache-bust.js" defer></script>
