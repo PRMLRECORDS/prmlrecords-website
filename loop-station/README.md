@@ -5,6 +5,9 @@ Published paths:
 - `/loop-station/` — landing page, instructions, MPC test guide, feedback form
 - `/loop-station/app/` — the browser Loop Station (same tested build as the
   PRML-LOOP-STATION `Web/` edition plus the website analytics hook)
+- `/loop-station/guides/` — three original Field Notes:
+  browser audio-interface setup, wet/dry/Both exports, and the MPC 3 Desktop
+  VST3 test guide
 
 ## Measurement (consent-gated)
 
@@ -84,11 +87,34 @@ Start a fresh Chrome with remote debugging on 9226, then:
 node loop-station/tests/browser-check.mjs
 ```
 
-Current acceptance result: **30/30 checks**. It covers pre-consent network
+Current acceptance result: **31/31 checks**. It covers pre-consent network
 blocking, decline, accept, GA4/Meta script load, CTA click events, PII-key
 filtering, feedback mailto composition and funnel events, `/app/` load and
-`ui_click`, app outcome to GA4/Meta, mobile reflow, and zero console errors.
+`ui_click`, app outcome to GA4/Meta, three substantive Field Notes pages,
+mobile reflow, and zero console errors.
 Artifacts land in `deliverables/loop-station-website-launch-2026-12-27/`.
+
+## AdSense readiness
+
+Google's Dec 13, 2026 AdSense status for prmlrecords.com was **Needs attention —
+Low value content**. Site-side remediation applied with this release:
+
+- the AdSense loader is now present only on `media.html`, `blog/index.html`,
+  and `blog/post-template.html` (was on **39** pages, including contact, legal,
+  support, shop, and intake screens); the Loop Station pages have **no**
+  AdSense loader;
+- `ads.txt` still serves the matching publisher line on both apex and www;
+- the homepage carries the official `google-adsense-account` meta tag
+  `ca-pub-6350346617000948` for ownership verification;
+- privacy disclosure now names Loop Station measurement and Meta Pixel;
+- original Field Notes and the Loop Station product page add substantive,
+  useful content, with no child-directed positioning.
+
+Account approval, a site ownership click, ad-unit creation, and the
+"I confirm I have fixed the issues" request-review action require the owner's
+AdSense login and are **not** claimed here. Do not expect approval
+automatically: let the new content and scoped ad serving be crawled before
+requesting another review.
 
 ## MPC 3 Desktop test
 

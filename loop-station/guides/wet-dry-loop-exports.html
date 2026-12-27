@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-prml-surface="looper_guides">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>With FX, without FX, or both? | PRML Loop Station</title>
+  <meta name="description" content="Understand PRML Loop Station's wet mix, clean mix without effects, and the Both ZIP. Learn which save format to use and what each stereo WAV contains.">
+  <link rel="canonical" href="https://www.prmlrecords.com/loop-station/guides/wet-dry-loop-exports.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.prmlrecords.com/loop-station/guides/wet-dry-loop-exports.html">
+  <meta property="og:title" content="With FX, without FX, or both? | PRML Loop Station">
+  <meta property="og:description" content="What the wet mix, clean mix, and the Both ZIP actually contain.">
+  <meta property="og:image" content="https://www.prmlrecords.com/loop-station/assets/loop-station-ui.png">
+  <meta name="theme-color" content="#2E2D2D">
+  <meta name="google-adsense-account" content="ca-pub-6350346617000948">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="stylesheet" href="../../css/nav.css">
+  <link rel="stylesheet" href="../landing.css">
+</head>
+<body class="ls-body">
+  <a class="ls-skip" href="#ls-main">Skip to the guide</a>
+  <div class="ls-topline">PRML LOOP STATION · FIELD NOTES · SAVING</div>
+  <nav class="nav2" id="nav2" aria-label="PRML RECORDS">
+    <div class="nav2__inner">
+      <a class="nav2__brand" href="../../index.html"><img src="../../assets/logo.svg" alt="PRML RECORDS" width="32" height="32"><span class="nav2__brand-name">PRML <span>RECORDS</span></span></a>
+      <div class="nav2__links">
+        <div class="nav2__item"><a class="nav2__link" href="../../index.html">Home</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../../about.html">About</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../../shop.html">Shop</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../../services.html">Services</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../">Loop Station</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../#feedback">Feedback</a></div>
+      </div>
+      <button class="nav2__burger" type="button" aria-label="Open menu" aria-controls="nav2" aria-expanded="false" onclick="var n=this.closest('nav');var o=n.classList.toggle('mob-open');this.setAttribute('aria-expanded',o?'true':'false')"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <main class="ls-wrap" id="ls-main">
+    <header class="ls-guide-hero">
+      <p class="ls-eyebrow">Field notes · Saving</p>
+      <h1>With FX, without FX, or both?</h1>
+      <p class="ls-guide-meta">PRML Loop Station · 5 minute read · Updated December 27, 2026</p>
+    </header>
+    <article class="ls-article">
+      <p class="ls-lede">A finished loop is not always the file you need next. Sometimes you want the version with the delay and room sound baked in. Sometimes you want the clean take to edit in a DAW. PRML Loop Station can save either one — or put both in a single ZIP.</p>
+
+      <h2>With FX: the finished mix</h2>
+      <p><strong>With FX</strong> renders the mix a listener hears when they play all your loops. Each recorded layer is mixed to its loop length, passed through that loop’s effect rack, summed with the other audible loops, and passed through the master chain. The result is a stereo 16-bit PCM WAV at the browser’s AudioContext sample rate.</p>
+      <p>The per-loop rack can include:</p>
+      <ul>
+        <li>three-band EQ (low, mid, high),</li>
+        <li>compressor, filter, drive, and bitcrush,</li>
+        <li>delay send and reverb send.</li>
+      </ul>
+      <p>The master chain adds its own compressor, EQ, filter, drive, delay, and reverb settings before the master output level. If you have not touched any effects, there are still default settings in that chain, so With FX is still the correct “finished” version.</p>
+      <p>Use it for sharing, releasing, or keeping an idea exactly as it sounded when you pressed Stop.</p>
+
+      <h2>Without FX: the clean mix</h2>
+      <p><strong>Without FX (clean)</strong> is built for the next step. It renders each loop and sums them using the loop’s <strong>volume and pan only</strong>. It does not run the track EQ, compressor, filter, drive, bitcrush, delay, or reverb, and it does not run the master effect chain.</p>
+      <div class="ls-aside"><p><strong>Dry does not mean silent.</strong> Dry keeps every recorded layer and its level and stereo position. A quieter loop stays quieter. The only thing removed is processing.</p></div>
+      <p>Use it when you want to re-process the take in a DAW, keep a safety copy of the raw performance, or send stems later. Because both mixes share the same loop length and sample rate, you can line them up in an editor and hear exactly what the effects are doing.</p>
+
+      <h2>Both: one ZIP, two WAVs</h2>
+      <p><strong>Both</strong> renders the two mixes and packages them together. The browser downloads one file whose name ends in <code>-with-and-without-fx.zip</code>. Unzip it and you get:</p>
+      <ul>
+        <li><code>PRML-loop-YYYY-MM-DD-HHmm-with-fx.wav</code></li>
+        <li><code>PRML-loop-YYYY-MM-DD-HHmm-without-fx.wav</code></li>
+      </ul>
+      <p>The timestamp is local time at the moment of export. Both WAVs have the same duration and sample rate. The ZIP uses the standard stored-entry format, so it opens in Windows Explorer, macOS Archive Utility, 7-Zip, and most music software.</p>
+      <p>This is the safest default while you are testing: you get a ready-to-play version and an editable one. If you need a single file, choose <strong>With FX</strong> or <strong>Without FX</strong> directly.</p>
+
+      <h2>Where the files go</h2>
+      <p>Files go to your computer’s normal <strong>Downloads</strong> folder, wherever your browser is configured to put downloads. Nothing about the render is uploaded to PRML RECORDS. The rendering happens in an OfflineAudioContext inside your browser, so it can run faster than real time and does not depend on your speakers.</p>
+      <p>If a download does not appear, check your browser’s download shelf and whether a popup or automatic-download permission was blocked. The dialog stays open and reports an error if rendering fails. Save one loop before closing the tab; your exported WAV is the durable copy.</p>
+
+      <h2>Quick chooser</h2>
+      <ul>
+        <li><strong>Posting the idea right now:</strong> With FX.</li>
+        <li><strong>Finishing it in your DAW:</strong> Without FX.</li>
+        <li><strong>Not sure yet:</strong> Both.</li>
+        <li><strong>Keeping the original multitrack layers:</strong> this export mixes the layers; split stems / session features are a separate workflow.</li>
+      </ul>
+
+      <div class="ls-guide-next">
+        <p><strong>Next step:</strong> open the Loop Station, finish a take, and try Both.</p>
+        <a class="ls-btn ls-btn--primary" href="../app/">Open the Loop Station →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="ls-footer">
+    <div class="ls-wrap ls-footer__grid">
+      <div><div class="ls-footer__brand"><img src="../../assets/logo.svg" alt="" width="40" height="40">PRML RECORDS</div><p>Art. Community. Technology. · Atlanta, GA</p></div>
+      <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../">Loop Station</a><a href="../#feedback">Feedback</a><a href="../../contact.html">Contact</a><a href="../../privacypolicy.html#cookies">Privacy &amp; cookies</a></nav>
+    </div>
+  </footer>
+  <script src="../analytics.js" defer></script>
+</body>
+</html>

@@ -128,7 +128,15 @@ try {
     title: document.title
   })`);
   check('LIVE homepage links to the Loop Station in nav and hero', home.hasNavLink && home.hasHeroCta, home);
-  check('LIVE homepage still has AdSense loader, GA4, and Meta Pixel', home.hasAdsense && home.hasMetaPixel && home.hasGa4, home);
+  check('LIVE homepage keeps GA4 and Meta Pixel but not AdSense', !home.hasAdsense && home.hasMetaPixel && home.hasGa4, home);
+
+  const adScope = await evaluate(`Promise.all([
+    fetch('/media.html', {cache:'no-store'}).then(r => r.text()).then(t => t.includes('adsbygoogle.js?client=ca-pub-6350346617000948')),
+    fetch('/blog/index.html', {cache:'no-store'}).then(r => r.text()).then(t => t.includes('adsbygoogle.js?client=ca-pub-6350346617000948')),
+    fetch('/contact.html', {cache:'no-store'}).then(r => r.text()).then(t => t.includes('adsbygoogle.js?client=ca-pub-6350346617000948')),
+    fetch('/shop.html', {cache:'no-store'}).then(r => r.text()).then(t => t.includes('adsbygoogle.js?client=ca-pub-6350346617000948'))
+  ]).then(([media, blog, contact, shop]) => ({ media, blog, contact, shop }))`);
+  check('LIVE AdSense loader is scoped to media/blog, not contact/shop', adScope.media && adScope.blog && !adScope.contact && !adScope.shop, adScope);
 
   const privacy = await evaluate(`fetch('/privacypolicy.html', {cache:'no-store'}).then(r=>r.text()).then(t => ({hasId: t.includes('id="cookies"'), hasLoop: t.includes('Loop Station measurement'), hasMeta: t.includes('Meta Pixel')}))`);
   check('LIVE privacy policy discloses Loop Station measurement and Meta Pixel', privacy.hasId && privacy.hasLoop && privacy.hasMeta, privacy);

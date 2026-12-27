@@ -349,6 +349,72 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .ls-compare th { font-family: var(--ls-font-label); font-size: 19px; letter-spacing: 0.06em; text-transform: uppercase; }
 .ls-compare tr:last-child td { border-bottom: 0; }
 
+/* Field notes: original, long-form guides linked from the product page. */
+.ls-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+.ls-note {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 230px;
+  padding: 24px;
+  border: 3px solid var(--ls-charcoal);
+  border-radius: 20px;
+  background: var(--ls-cream);
+  color: var(--ls-charcoal);
+  text-decoration: none;
+  box-shadow: 5px 5px 0 var(--ls-rule);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.ls-note:hover { transform: translateY(-3px); box-shadow: 7px 7px 0 var(--ls-red); }
+.ls-note__tag { color: var(--ls-stone); font-family: var(--ls-font-label); font-size: 18px; letter-spacing: 0.1em; text-transform: uppercase; }
+.ls-note h3 { margin: 0; font-size: 25px; line-height: 1.2; }
+.ls-note p { margin: 0; color: var(--ls-stone); font-size: 17px; line-height: 1.5; }
+.ls-note__more { margin-top: auto; font-weight: 700; }
+
+.ls-guide-hero { padding-block: clamp(48px, 6vw, 86px) clamp(22px, 3vw, 36px); }
+.ls-guide-hero h1 {
+  max-width: 980px;
+  margin: 0;
+  font-family: var(--ls-font-display);
+  font-size: clamp(38px, 5.1vw, 74px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+.ls-guide-meta { margin: 20px 0 0; color: var(--ls-stone); font-family: var(--ls-font-label); font-size: 20px; letter-spacing: 0.06em; text-transform: uppercase; }
+.ls-article { max-width: 860px; margin: 0 auto; padding-bottom: clamp(56px, 7vw, 96px); font-size: 19px; line-height: 1.75; }
+.ls-article .ls-lede { font-size: 23px; font-weight: 500; line-height: 1.55; }
+.ls-article h2 { margin: 2em 0 0.55em; font-family: var(--ls-font-body); font-size: clamp(28px, 3.2vw, 38px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.ls-article h3 { margin: 1.6em 0 0.4em; font-size: 23px; line-height: 1.25; }
+.ls-article p { margin: 0 0 1.15em; }
+.ls-article ul, .ls-article ol { margin: 0 0 1.2em; padding-left: 1.4em; }
+.ls-article li { margin-bottom: 0.5em; }
+.ls-article a { color: var(--ls-charcoal); font-weight: 700; text-decoration-color: var(--ls-red); text-underline-offset: 4px; }
+.ls-article a:hover { background: var(--ls-red); color: var(--ls-cream); }
+.ls-article strong { font-weight: 800; }
+.ls-article code { padding: 2px 6px; border-radius: 5px; background: var(--ls-charcoal); color: var(--ls-cream); font: 0.86em 'Cascadia Mono', Consolas, monospace; }
+.ls-article .ls-aside {
+  margin: 28px 0;
+  padding: 22px 24px;
+  border: 3px solid var(--ls-charcoal);
+  border-left: 10px solid var(--ls-red);
+  border-radius: 14px;
+  background: var(--ls-cream);
+  font-size: 18px;
+}
+.ls-article .ls-aside p:last-child { margin-bottom: 0; }
+.ls-article hr { height: 3px; margin: 42px 0; border: 0; background: var(--ls-rule); }
+.ls-guide-next {
+  margin-top: 40px;
+  padding: clamp(22px, 3vw, 34px);
+  border-radius: 20px;
+  background: var(--ls-charcoal);
+  color: var(--ls-cream);
+}
+.ls-guide-next p { margin-bottom: 16px; }
+.ls-guide-next a.ls-btn { color: var(--ls-cream); }
+.ls-guide-next a.ls-btn:hover { color: var(--ls-charcoal); background: var(--ls-cream); }
+
 .ls-feedback { background: var(--ls-charcoal); color: var(--ls-cream); }
 .ls-feedback__grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(26px, 5vw, 70px); align-items: start; }
 .ls-feedback__intro p { max-width: 44ch; color: var(--ls-cream); font-size: 19px; }
@@ -448,6 +514,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .ls-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ls-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ls-features { grid-template-columns: 1fr; }
+  .ls-notes { grid-template-columns: 1fr; }
   .ls-feedback__grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {

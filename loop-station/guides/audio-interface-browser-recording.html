@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-prml-surface="looper_guides">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use an audio interface in your browser | PRML Loop Station</title>
+  <meta name="description" content="A practical guide to recording through an audio interface in Chrome or Edge: inputs, outputs, channel choice, latency, headphones, and troubleshooting for PRML Loop Station.">
+  <link rel="canonical" href="https://www.prmlrecords.com/loop-station/guides/audio-interface-browser-recording.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.prmlrecords.com/loop-station/guides/audio-interface-browser-recording.html">
+  <meta property="og:title" content="Use an audio interface in your browser | PRML Loop Station">
+  <meta property="og:description" content="Inputs, outputs, channel choice, latency, and the feedback mistake to avoid.">
+  <meta property="og:image" content="https://www.prmlrecords.com/loop-station/assets/loop-station-ui.png">
+  <meta name="theme-color" content="#2E2D2D">
+  <meta name="google-adsense-account" content="ca-pub-6350346617000948">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="stylesheet" href="../../css/nav.css">
+  <link rel="stylesheet" href="../landing.css">
+</head>
+<body class="ls-body">
+  <a class="ls-skip" href="#ls-main">Skip to the guide</a>
+  <div class="ls-topline">PRML LOOP STATION · FIELD NOTES · SETUP</div>
+  <nav class="nav2" id="nav2" aria-label="PRML RECORDS">
+    <div class="nav2__inner">
+      <a class="nav2__brand" href="../../index.html"><img src="../../assets/logo.svg" alt="PRML RECORDS" width="32" height="32"><span class="nav2__brand-name">PRML <span>RECORDS</span></span></a>
+      <div class="nav2__links">
+        <div class="nav2__item"><a class="nav2__link" href="../../index.html">Home</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../../about.html">About</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../../shop.html">Shop</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../../services.html">Services</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../">Loop Station</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../#feedback">Feedback</a></div>
+      </div>
+      <button class="nav2__burger" type="button" aria-label="Open menu" aria-controls="nav2" aria-expanded="false" onclick="var n=this.closest('nav');var o=n.classList.toggle('mob-open');this.setAttribute('aria-expanded',o?'true':'false')"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <main class="ls-wrap" id="ls-main">
+    <header class="ls-guide-hero">
+      <p class="ls-eyebrow">Field notes · Setup</p>
+      <h1>Use an audio interface in your browser.</h1>
+      <p class="ls-guide-meta">PRML Loop Station · 6 minute read · Updated December 27, 2026</p>
+    </header>
+    <article class="ls-article">
+      <p class="ls-lede">A modern audio interface can be the cleanest way to get guitar, a microphone, or a synth into PRML Loop Station. You do not need a native app for that. You do need to choose the right input, choose the right speakers, and keep the loop out of the microphone.</p>
+
+      <h2>What the browser can do</h2>
+      <p>Chrome and Edge talk to class-compliant audio interfaces through the Web Audio and MediaDevices APIs. On Windows, install the interface maker’s normal driver first. On macOS, most class-compliant interfaces work without an extra install.</p>
+      <p>The browser gives PRML Loop Station up to <strong>two input channels</strong>. That is enough to record a stereo keyboard or two microphones. It is not a replacement for a multi-channel DAW: the page cannot see inputs 3–8, cannot select ASIO or exclusive drivers, and cannot use an interface’s internal DSP mixer. For those jobs, use the native build or your interface’s own control app before the browser.</p>
+
+      <h2>Before you open the page</h2>
+      <ul>
+        <li>Plug the interface in directly, not through a passive hub.</li>
+        <li>Close other apps that may be holding the interface, such as a DAW or a video call.</li>
+        <li>Turn the interface’s hardware gain down before you connect a microphone.</li>
+        <li>Use headphones for the first test. Speakers plus a microphone can create feedback even when the Loop Station is not deliberately monitoring the input.</li>
+      </ul>
+
+      <h2>Connect it inside Sound setup</h2>
+      <ol>
+        <li>Open the <a href="../app/">Loop Station</a> and press <strong>Sound setup</strong>. Opening setup asks the browser for the current input so the device list can show real names.</li>
+        <li>Under <strong>Microphone or audio interface</strong>, choose your interface. The label shown is the one the browser reports, often something like <em>Scarlett 2i2 USB</em>.</li>
+        <li>Under <strong>Which input channels?</strong>, choose <strong>Both inputs (1 + 2)</strong> for stereo. Choose <strong>Input 1 only</strong> for a single microphone on input 1, or <strong>Input 2 only</strong> for a source plugged into input 2.</li>
+        <li>Tap <strong>Turn on this sound</strong>. The live meter should move when you play or speak. If it stays flat, check the interface gain, the cable, and the physical input selector.</li>
+        <li>Under <strong>Where will you listen?</strong>, pick your headphones or monitors. This uses the browser’s output-routing API; the browser may ask you to allow that choice.</li>
+      </ol>
+
+      <div class="ls-aside"><p><strong>What the readout means.</strong> The line below the meter shows the label, the reported input sample rate, the active channel mode, and the device-reported latency. Device latency is not the full round-trip time. Your brain hears the difference; trust a real loop test more than a single number.</p></div>
+
+      <h2>Set a sensible level</h2>
+      <p>Ask someone to play at the loudest level you expect. Adjust the interface’s gain until the red <strong>Gain</strong> control and the meter show a strong signal without sitting in the red all the time. The Loop Station records at the browser’s working sample rate, so there is no benefit to clipping the interface first.</p>
+      <p>If the input is quiet even with the interface gain raised, check the channel choice. A mono microphone on input 2 will be silent when the page is listening to input 1.</p>
+
+      <h2>If a device does not appear</h2>
+      <ul>
+        <li><strong>No microphone permission:</strong> allow microphone access for the site in the browser’s address-bar controls, then reopen Sound setup.</li>
+        <li><strong>The interface is missing:</strong> close the app that is holding it, reconnect it, and choose <strong>Refresh devices</strong> inside Sound setup.</li>
+        <li><strong>No output choices:</strong> use Chrome or Edge. Browsers without output routing fall back to the computer’s default speakers; set the interface there instead.</li>
+        <li><strong>Echo or whistling:</strong> use headphones, move the microphone away from the speakers, lower monitor volume, and avoid putting input 1 and input 2 in a tight feedback path.</li>
+        <li><strong>Recorded audio is late or uneven:</strong> use the interface’s direct-monitor control for zero-latency listening, reduce buffer size in the interface app, and test a short four-second loop before recording a long take.</li>
+      </ul>
+
+      <h2>A four-second test that tells you a lot</h2>
+      <p>Open Loop 1, tap <strong>Record</strong>, play one note or say “one, two, three, four,” then tap <strong>Finish</strong>. The loop should start immediately. Tap <strong>Stop</strong> to pause it and <strong>Play</strong> to resume. Use <strong>Add a sound</strong> for a second pass, then save one copy with FX and one without FX. If that works, you have exercised the input, the audio clock, playback, overdub, and both export paths.</p>
+
+      <div class="ls-guide-next">
+        <p><strong>Next step:</strong> ready to keep the take? Read what the three save options contain.</p>
+        <a class="ls-btn ls-btn--primary" href="wet-dry-loop-exports.html">Read about wet, dry, and both →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="ls-footer">
+    <div class="ls-wrap ls-footer__grid">
+      <div><div class="ls-footer__brand"><img src="../../assets/logo.svg" alt="" width="40" height="40">PRML RECORDS</div><p>Art. Community. Technology. · Atlanta, GA</p></div>
+      <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../">Loop Station</a><a href="../#feedback">Feedback</a><a href="../../contact.html">Contact</a><a href="../../privacypolicy.html#cookies">Privacy &amp; cookies</a></nav>
+    </div>
+  </footer>
+  <script src="../analytics.js" defer></script>
+</body>
+</html>

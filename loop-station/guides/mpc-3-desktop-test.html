@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-prml-surface="looper_guides">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test the Loop Station VST3 in MPC 3 Desktop | PRML RECORDS</title>
+  <meta name="description" content="A practical test plan for PRML Loop Station in MPC 3 Desktop on Windows: add the VST3 folder, scan, load it as an effect, test the Simple view, and save wet or dry WAVs.">
+  <link rel="canonical" href="https://www.prmlrecords.com/loop-station/guides/mpc-3-desktop-test.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.prmlrecords.com/loop-station/guides/mpc-3-desktop-test.html">
+  <meta property="og:title" content="Test the Loop Station VST3 in MPC 3 Desktop | PRML RECORDS">
+  <meta property="og:description" content="The scan steps, the Simple view, three save checks, and what to record if MPC says no.">
+  <meta property="og:image" content="https://www.prmlrecords.com/loop-station/assets/loop-station-ui.png">
+  <meta name="theme-color" content="#2E2D2D">
+  <meta name="google-adsense-account" content="ca-pub-6350346617000948">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+  <link rel="stylesheet" href="../../css/nav.css">
+  <link rel="stylesheet" href="../landing.css">
+</head>
+<body class="ls-body">
+  <a class="ls-skip" href="#ls-main">Skip to the guide</a>
+  <div class="ls-topline">PRML LOOP STATION · FIELD NOTES · MPC TESTING</div>
+  <nav class="nav2" id="nav2" aria-label="PRML RECORDS">
+    <div class="nav2__inner">
+      <a class="nav2__brand" href="../../index.html"><img src="../../assets/logo.svg" alt="PRML RECORDS" width="32" height="32"><span class="nav2__brand-name">PRML <span>RECORDS</span></span></a>
+      <div class="nav2__links">
+        <div class="nav2__item"><a class="nav2__link" href="../../index.html">Home</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../../about.html">About</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../../shop.html">Shop</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../../services.html">Services</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../">Loop Station</a></div>
+        <div class="nav2__item"><a class="nav2__link" href="../#feedback">Feedback</a></div>
+      </div>
+      <button class="nav2__burger" type="button" aria-label="Open menu" aria-controls="nav2" aria-expanded="false" onclick="var n=this.closest('nav');var o=n.classList.toggle('mob-open');this.setAttribute('aria-expanded',o?'true':'false')"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <main class="ls-wrap" id="ls-main">
+    <header class="ls-guide-hero">
+      <p class="ls-eyebrow">Field notes · MPC testing</p>
+      <h1>Test the Loop Station VST3 in MPC 3 Desktop.</h1>
+      <p class="ls-guide-meta">PRML RECORDS · 7 minute read · Updated December 27, 2026</p>
+    </header>
+    <article class="ls-article">
+      <p class="ls-lede">The first MPC build is a Windows x64 VST3 effect for MPC 3 Desktop. This is the five-minute test: get it scanned, load it, make a loop, and check all three save choices. Record what happened so the next build can fix facts, not guesses.</p>
+
+      <h2>What you need</h2>
+      <ul>
+        <li>A Windows 10 or 11 x64 computer with <strong>MPC 3 Desktop</strong> installed. This test package was prepared against MPC 3.11.0.12.</li>
+        <li>The PRML Loop Station MPC test ZIP. Keep the whole <code>PRML Loop Station.vst3</code> folder intact; the inner <code>Contents</code> folder is part of the plugin.</li>
+        <li>An audio device that MPC can use. A built-in output is enough to start; an interface is the next test.</li>
+        <li>An audio track, bus, or insert point in MPC that carries a signal. The VST3 is an effect: it processes audio the host sends to it. It is not a standalone instrument.</li>
+      </ul>
+
+      <div class="ls-aside"><p><strong>Scope:</strong> this is the desktop VST3 route. An MPC One, Live, X, Force, or other standalone hardware unit needs a different plugin package built with the MPC Plugin SDK. Do not try to install this Windows VST3 on the standalone hardware.</p></div>
+
+      <h2>Step 1 — Put the folder somewhere stable</h2>
+      <p>Unzip the package into a local folder such as <code>C:\PRML\LoopStationTest</code>. Do not run it from inside the ZIP. Leave the <code>VST3</code> subfolder in place; that is the folder MPC will scan.</p>
+      <p>You can instead copy <code>PRML Loop Station.vst3</code> into <code>C:\Program Files\Common Files\VST3</code>. The first route is cleaner for a test because it does not require administrator rights and is easy to remove.</p>
+
+      <h2>Step 2 — Scan it in MPC</h2>
+      <ol>
+        <li>Open MPC 3 Desktop and go to <strong>Edit → Preferences → Plugins</strong>. On Windows, the Preferences menu is under Edit.</li>
+        <li>Add a plugin location and choose the test package’s <strong>VST3</strong> folder. Tick its checkbox.</li>
+        <li>Choose <strong>Scan New</strong>. If the folder was already listed, use <strong>Rescan All</strong>.</li>
+        <li>Look for <strong>PRML Loop Station</strong> in the VST3/FX results. The module manifest identifies PRML RECORDS as the vendor and Fx as the category.</li>
+      </ol>
+
+      <h2>Step 3 — Load it on a track or bus</h2>
+      <ol>
+        <li>Choose an audio/effect insert on the MPC track or bus that contains the material you want to loop.</li>
+        <li>Add <strong>PRML Loop Station</strong> as a VST3 effect.</li>
+        <li>Open its window. The first screen should be <strong>Simple view</strong>: five loop strips with large <strong>Record</strong> and <strong>Play</strong> buttons, plus a <strong>More tools</strong> switch and <strong>Save recording</strong>.</li>
+        <li>If the window is larger than your display, make it larger in MPC or drag the editor’s resize handle. The editor’s minimum design size is 920×620.</li>
+      </ol>
+      <p>In a plugin host, MPC owns audio-device selection, sample rate, buffer size, and input routing. If audio is not reaching the plugin, first check the MPC track routing and monitoring, not the browser Sound setup. Sound setup belongs to the browser edition and standalone app.</p>
+
+      <h2>Step 4 — Test the Simple view</h2>
+      <ol>
+        <li>Tap <strong>Record</strong> on Loop 1. Make a sound for a few seconds.</li>
+        <li>Tap <strong>Finish</strong>. The take closes. In this native Simple view, tap <strong>Play</strong> to hear the loop repeat.</li>
+        <li>Tap <strong>Play</strong> again (it becomes <strong>Stop</strong>) to pause it. Confirm your audio comes back when you press Play.</li>
+        <li>Press <strong>More tools</strong>. The full workstation — tempo, FX, click, MIDI, sessions, stems — should appear. Press <strong>Simple view</strong> to return.</li>
+        <li>Use the full tools to record a second loop or add an overdub if you want to check multi-loop playback.</li>
+      </ol>
+
+      <h2>Step 5 — Test all three save choices</h2>
+      <p>Press <strong>Save recording</strong> and try each item:</p>
+      <ul>
+        <li><strong>With FX…</strong> — saves a stereo WAV through the track and master effect chains.</li>
+        <li><strong>Without FX (clean)…</strong> — saves a stereo WAV with volume and pan only; no effects.</li>
+        <li><strong>Both (two WAV files)…</strong> — choose a folder and get <code>PRML-Loop-With-FX.wav</code> and <code>PRML-Loop-Without-FX.wav</code>.</li>
+      </ul>
+      <p>Play all three files in a normal audio player. With an obvious effect enabled on one loop, the with-FX and clean files should sound different; the clean file should still contain the loop. Check that the durations match the loop.</p>
+
+      <h2>What to report</h2>
+      <ul>
+        <li>MPC version, Windows version, and whether MPC is the standalone desktop app.</li>
+        <li>Interface or built-in device, sample rate, buffer size.</li>
+        <li>Each step that passed or failed, with the exact message for any failure.</li>
+        <li>Whether the plugin opened in Simple view, and whether the window fits your display.</li>
+        <li>Whether all three save options wrote playable files.</li>
+      </ul>
+
+      <h2>If MPC does not list it</h2>
+      <p>Check that you selected the <strong>VST3</strong> folder, not just the ZIP or the outer unzipped folder. Rescan all. If MPC reports a signature or code-integrity block, capture the exact message and the Code Integrity event; unsigned native test builds can be rejected by Windows policy on some machines.</p>
+      <p><strong>Honest status at publication:</strong> the VST3 was rebuilt and manifest-verified, but it has not yet been loaded inside MPC on the PRML build machine, and the workstation’s native test executable is blocked by its code-integrity policy. This test exists to get that real-host evidence.</p>
+
+      <div class="ls-guide-next">
+        <p><strong>Got a result?</strong> Tell us what happened or what stopped you. Include the MPC version and the exact error message.</p>
+        <a class="ls-btn ls-btn--primary" href="../#feedback">Send test feedback →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="ls-footer">
+    <div class="ls-wrap ls-footer__grid">
+      <div><div class="ls-footer__brand"><img src="../../assets/logo.svg" alt="" width="40" height="40">PRML RECORDS</div><p>Art. Community. Technology. · Atlanta, GA</p></div>
+      <nav aria-label="Footer"><a href="../../index.html">Home</a><a href="../">Loop Station</a><a href="../#feedback">Feedback</a><a href="../../contact.html">Contact</a><a href="../../privacypolicy.html#cookies">Privacy &amp; cookies</a></nav>
+    </div>
+  </footer>
+  <script src="../analytics.js" defer></script>
+</body>
+</html>

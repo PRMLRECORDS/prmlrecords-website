@@ -130,6 +130,12 @@ try {
   check('feedback form exists with an honest HeyForm fallback', initial.form && initial.heyformFallbackVisible, initial);
   check('all launch links go to the live app path with attribution', initial.ctaLinks.length >= 2 && initial.ctaLinks.every((h) => h.startsWith('./app/?utm_source=loop_station_landing')), initial.ctaLinks);
   check('no analytics script is requested before consent', !requests.some((u) => /googletagmanager\.com|connect\.facebook\.net/.test(u)), requests.filter((u) => /googletagmanager|facebook/.test(u)));
+  const guides = await evaluate(`Promise.all([...document.querySelectorAll('.ls-note')].map(async a => {
+    const r = await fetch(a.href); const text = await r.text();
+    const visible = text.replace(/<script[\\s\\S]*?<\\/script>/g, ' ').replace(/<style[\\s\\S]*?<\\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+    return { href: a.getAttribute('href'), status: r.status, h1: (text.match(/<h1[\\s>]/g) || []).length, words: visible.trim().split(/\\s+/).length };
+  }))`);
+  check('Field notes link to three original, substantial guide pages', guides.length === 3 && guides.every((g) => g.status === 200 && g.h1 === 1 && g.words > 600), guides);
   await shot('landing-with-consent.png');
 
   // Decline path: no tags, still fully usable.
