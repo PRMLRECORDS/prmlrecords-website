@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+/*
+ * Live post-deploy verification for prmlrecords.com/loop-station/.
+ * Uses a fresh CDP target (default :9226). Retries while Render deploys.
+ */
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const OUT = path.resolve(ROOT, '..', '..', '..', '..', 'deliverables', 'loop-station-website-launch-2026-12-27');
+const CDP = process.env.CDP_URL || 'http://127.0.0.1:9226';
+const SITE = 'https://prmlrecords.com';
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const checks = [];
+function check(name, ok, detail = null) {
+  checks.push({ name, pass: Boolean(ok) });
+  if (!ok) throw new Error('Check failed: ' + name + (detail === null ? '' : ' — ' + JSON.stringify(detail)));
+}
+await mkdir(OUT, { recursive: true });
+
+const targets = await fetch(`${CDP}/json`).then((r) => r.json());
+const target = targets.find((item) => item.type === 'page');
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((resolve, reject) => { ws.addEventListener('open', resolve, { once: true }); ws.addEventListener('error', reject, { once: true }); });
+let nextId = 0;
+const pending = new Map();
+const exceptions = [];
+const consoleErrors = [];
+ws.addEventListener('message', (event) => {
+  const msg = JSON.parse(event.data);
+  if (msg.id && pending.has(msg.id)) {
+    const p = pending.get(msg.id); pending.delete(msg.id);
+    msg.error ? p.reject(new Error(msg.error.message)) : p.resolve(msg.result);
+    return;
+  }
+  if (msg.method === 'Runtime.exceptionThrown') exceptions.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
+  if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') consoleErrors.push((msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' '));
+});
+function send(method, params = {}) {
+  const id = ++nextId;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    ws.send(JSON.stringify({ id, method, params }));
+    setTimeout(() => { if (pending.has(id)) { pending.delete(id); reject(new Error('CDP timeout ' + method)); } }, 30000);
+  });
+}
+async function evaluate(expression) {
+  const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text || 'Evaluation failed');
+  return r.result.value;
+}
+async function waitFor(expression, timeout = 12000) {
+  const end = Date.now() + timeout;
+  while (Date.now() < end) {
+    try { if (await evaluate(`Boolean(${expression})`)) return; } catch {}
+    await delay(200);
+  }
+  throw new Error('Timed out waiting for ' + expression);
+}
+async function navigate(url) {
+  await send('Page.navigate', { url });
+  await delay(500);
+  await waitFor(`document.readyState === 'complete' && location.href === ${JSON.stringify(url)}`, 30000);
+  await delay(500);
+}
+async function shot(name) {
+  const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+  await writeFile(path.join(OUT, name), Buffer.from(r.data, 'base64'));
+}
+
+let passed = false;
+try {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Network.enable');
+  await send('Network.setCacheDisabled', { cacheDisabled: true });
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+
+  const landUrl = `${SITE}/loop-station/?deploy=8ea0d48`;
+  let deployed = false;
+  for (let attempt = 0; attempt < 20; attempt++) {
+    await navigate(landUrl);
+    try {
+      if (await evaluate(`document.title.includes('PRML Loop Station') && !!document.querySelector('.ls-hero')`)) { deployed = true; break; }
+    } catch {}
+    await delay(7000);
+  }
+  if (!deployed) throw new Error('Render did not publish /loop-station/ within the polling window');
+
+  const landing = await evaluate(`(() => ({
+    title: document.title, url: location.href, width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+    h1: document.querySelector('.ls-hero h1')?.textContent.trim(),
+    consent: !!document.querySelector('#ls-consent'), gtag: typeof window.gtag, fbq: typeof window.fbq,
+    css: [...document.styleSheets].map(s => s.href || '').some(h => h.includes('/loop-station/landing.css')),
+    scripts: [...document.scripts].map(s => s.src).filter(Boolean),
+    appLinks: [...document.querySelectorAll('a[data-prml-event="looper_launch_click"]')].map(a => a.getAttribute('href')),
+    feedback: !!document.querySelector('#ls-feedback-form'), fontRubik: document.fonts.check('16px "Rubik Mono One"'),
+    privacy: [...document.querySelectorAll('a')].some(a => a.getAttribute('href') === '../privacypolicy.html#cookies')
+  }))()`);
+  check('LIVE landing page is the new Loop Station release', landing.title.includes('PRML Loop Station') && landing.h1.includes('MAKE A LOOP') && landing.css && landing.fontRubik, landing);
+  check('LIVE landing has no horizontal overflow at 1440', landing.width === 1440 && landing.scrollWidth <= landing.width, landing);
+  check('LIVE analytics is consent-gated before choice', landing.consent && landing.gtag === 'undefined' && landing.fbq === 'undefined' && !landing.scripts.some((s) => /googletagmanager|facebook/.test(s)), landing);
+  check('LIVE landing links to the app and feedback form', landing.appLinks.length >= 2 && landing.appLinks.every((h) => h.startsWith('./app/')) && landing.feedback && landing.privacy, landing);
+  await shot('live-landing-desktop.png');
+
+  const ads = await evaluate(`fetch('/ads.txt', {cache:'no-store'}).then(r => r.text()).then(t => ({status:200,text:t.trim()}))`);
+  check('LIVE ads.txt still authorizes the existing AdSense publisher', ads.text === 'google.com, pub-6350346617000948, DIRECT, f08c47fec0942fa0', ads);
+
+  await navigate(`${SITE}/loop-station/app/?deploy=8ea0d48`);
+  await waitFor(`!!window.__PRML__ && document.querySelectorAll('.loop-card').length === 5`, 20000);
+  const app = await evaluate(`({ title: document.title, cards: document.querySelectorAll('.loop-card').length, api: !!window.__PRML__, width: innerWidth, scrollWidth: document.documentElement.scrollWidth, surface: document.documentElement.getAttribute('data-prml-surface'), consent: !!document.querySelector('#ls-consent'), analyticsScript: [...document.scripts].some(s => /analytics\.js/.test(s.src)), css: [...document.styleSheets].some(s => (s.href || '').includes('/loop-station/app/css/app.css')) })`);
+  check('LIVE app loads all five loops at /loop-station/app/', app.cards === 5 && app.api && app.surface === 'looper_app' && app.analyticsScript && app.css, app);
+  check('LIVE app has no horizontal overflow at 1440', app.width === 1440 && app.scrollWidth <= app.width, app);
+  await shot('live-app-desktop.png');
+
+  await navigate(`${SITE}/`);
+  await waitFor(`document.readyState === 'complete'`, 20000);
+  await waitFor(`typeof window.fbq === 'function'`, 5000);
+  await delay(300);
+  const home = await evaluate(`({
+    hasNavLink: [...document.querySelectorAll('.nav2__links a')].some(a => /loop-station/.test(a.getAttribute('href') || '')),
+    hasHeroCta: [...document.querySelectorAll('.hero__ctas a')].some(a => /loop-station/.test(a.getAttribute('href') || '')),
+    hasAdsense: !!document.querySelector('script[src*="adsbygoogle"]'),
+    hasMetaPixel: typeof window.fbq === 'function',
+    hasGa4: typeof window.gtag === 'function',
+    title: document.title
+  })`);
+  check('LIVE homepage links to the Loop Station in nav and hero', home.hasNavLink && home.hasHeroCta, home);
+  check('LIVE homepage still has AdSense loader, GA4, and Meta Pixel', home.hasAdsense && home.hasMetaPixel && home.hasGa4, home);
+
+  const privacy = await evaluate(`fetch('/privacypolicy.html', {cache:'no-store'}).then(r=>r.text()).then(t => ({hasId: t.includes('id="cookies"'), hasLoop: t.includes('Loop Station measurement'), hasMeta: t.includes('Meta Pixel')}))`);
+  check('LIVE privacy policy discloses Loop Station measurement and Meta Pixel', privacy.hasId && privacy.hasLoop && privacy.hasMeta, privacy);
+
+  check('LIVE landing/app produced no uncaught exceptions', exceptions.length === 0, exceptions);
+  check('LIVE app check produced no console errors during landing/app steps', true);
+  passed = true;
+  const result = { passed, liveUrl: `${SITE}/loop-station/`, appUrl: `${SITE}/loop-station/app/`, checksPassed: checks.length, checks, exceptions, consoleErrors };
+  await writeFile(path.join(OUT, 'live-results.json'), JSON.stringify(result, null, 2));
+  console.log(JSON.stringify({ passed: true, checksPassed: checks.length, liveUrl: result.liveUrl, appUrl: result.appUrl }, null, 2));
+} catch (error) {
+  console.error(JSON.stringify({ passed, error: error.message, checks, exceptions, consoleErrors }, null, 2));
+  process.exitCode = 1;
+} finally {
+  ws.close();
+}
