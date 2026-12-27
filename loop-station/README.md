@@ -32,9 +32,9 @@ Events:
 | `looper_loop_created` | finished take | loop id, layer count, first take, loop seconds |
 | `looper_transport_changed` | Play all / Stop all | start vs stop |
 | `looper_save_complete` | successful download | save mode, file type, byte length |
-| `feedback_form_start` | first feedback form interaction | top of feedback funnel |
-| `feedback_form_submit` | email fallback submitted | ease, outcome, method (no message/email) |
-| `feedback_form_loaded` | HeyForm iframe loaded | only when a HeyForm id is configured |
+| `feedback_form_start` | fallback form first interaction | only when no HeyForm id is configured |
+| `feedback_form_submit` | fallback email submitted | only when no HeyForm id is configured |
+| `feedback_form_loaded` | embedded HeyForm iframe loaded | live on the landing page |
 
 Meta receives the same events as custom events in PascalCase
 (`LooperLoopCreated`, `UiClick`, `FeedbackFormSubmit`, etc.). Event parameter
@@ -45,30 +45,41 @@ dropped by `cleanParams`, and no input value is ever read by the tracker.
 app's `prml:track` DOM events. This is how the app reports successful outcomes
 without coupling the audio code to GA4 or Meta.
 
-## HeyForm feedback
+## HeyForm feedback — live
 
-The feedback section is built to embed a live HeyForm form. A PRML HeyForm-ready
-draft spec is in `PRML-OPS/heyform/frm_7c57bf9cf78b-prml-loop-station-feedback.json`
-(`prml_forms` project `prj_1a44ded9e69c`, status draft).
+The landing page now embeds the published **PRML Loop Station Feedback** form
+at <https://forms.prmlrecords.com/form/x7v20RVT>. The public form has five
+questions (ease, outcome, story, optional email, optional device), an optional
+quote-permission checkbox, and a thank-you ending. `feedback-config.js` points
+at the self-hosted base URL plus form id `x7v20RVT`. The old email panel stays
+in the DOM as a fallback and is hidden while this id is present.
 
-The hosted HeyForm account/session and form id were not available in this
-workspace, and the server deploy gate does not allow a new self-hosted HeyForm
-stack. The checked-in fallback is therefore a complete, accessible form that
-opens a pre-filled email to `hello@prmlrecords.com`; it is not represented as
-a live HeyForm submission.
+The form runs on the PRML server as its own Compose project, `prml-heyform`,
+in `/home/prmladmin/prml/heyform`:
 
-To switch to the real HeyForm:
+- HeyForm community edition pinned by digest, app bound only to
+  `127.0.0.1:9157`;
+- dedicated MongoDB 7.0 and Redis 7.4 containers, not shared with any other
+  stack, with no host ports and persistent volumes;
+- `APP_HOMEPAGE_URL=https://forms.prmlrecords.com`,
+  `APP_DISABLE_REGISTRATION=true`, email verification disabled (local admin
+  account was created before registration was closed);
+- Cloudflare DNS CNAME `forms.prmlrecords.com` → the existing `prml-postiz`
+  tunnel; tunnel ingress adds `forms.prmlrecords.com → http://127.0.0.1:9157`
+  before the catch-all, leaving Postiz and OpenReply rules intact;
+- `.env` secrets are server-side mode 600, not in this repo. The local operator
+  login is in the PRML secrets store under `.dsh/secrets/heyform.owner.json`.
+  Never commit or paste that file.
 
-1. Open `https://my.heyform.net/`, create/publish the feedback form from the
-   draft spec (or self-host HeyForm from `github.com/heyform/heyform` following
-   its AGPL-3.0/self-hosting requirements).
-2. Copy the public form id from the Share → Embed URL (`/f/<id>`).
-3. Paste it into `feedback-config.js` → `formId`.
-4. Commit and push. `feedback.js` then shows the HeyForm iframe and hides the
-   email fallback. The id is public; never put an API key in this folder.
+The form was tested through the real public URL on 2026-12-27: selected an
+ease rating and outcome, entered a story, skipped email, submitted, reached
+“Thank you”, and the admin API showed `submissionCount: 1` (one obviously
+marked automated verification submission).
 
-The official HeyForm docs are at `docs.heyform.net/features/embed-your-form`;
-the open-source source is `github.com/heyform/heyform` (AGPL-3.0).
+The initial AGPL-3.0 developer-facing source is
+[heyform/heyform](https://github.com/heyform/heyform); docs:
+<https://docs.heyform.net/open-source/self-hosting>. No HeyForm API key belongs
+in this static-site folder.
 
 ## Privacy copy
 
@@ -91,11 +102,11 @@ Start a fresh Chrome with remote debugging on 9226, then:
 node loop-station/tests/browser-check.mjs
 ```
 
-Current acceptance result: **31/31 checks**. It covers pre-consent network
+Current acceptance result: **30/30 checks**. It covers pre-consent network
 blocking, decline, accept, GA4/Meta script load, CTA click events, PII-key
-filtering, feedback mailto composition and funnel events, `/app/` load and
-`ui_click`, app outcome to GA4/Meta, three substantive Field Notes pages,
-mobile reflow, and zero console errors.
+filtering, the real HeyForm iframe loading after consent and hiding the email
+fallback, `/app/` load and `ui_click`, app outcome to GA4/Meta, three
+substantive Field Notes pages, mobile reflow, and zero console errors.
 Artifacts land in `deliverables/loop-station-website-launch-2026-12-27/`.
 
 ## AdSense readiness

@@ -118,6 +118,9 @@ try {
       ctaColor: getComputedStyle(cta).color, ctaBg: getComputedStyle(cta).backgroundColor,
       form: !!document.querySelector('#ls-feedback-form'),
       heyformFallbackVisible: !document.querySelector('#ls-feedback-fallback').hidden,
+      heyformVisible: !document.querySelector('#ls-heyform-slot').hidden,
+      frameSrc: document.querySelector('#ls-heyform-frame').src,
+      heyformFormId: window.PRML_HEYFORM?.formId || '',
       ctaLinks: [...document.querySelectorAll('a[data-prml-event="looper_launch_click"]')].map(a => a.getAttribute('href'))
     };
   })()`);
@@ -127,7 +130,7 @@ try {
   check('consent controls are touch-sized', initial.allowSize.w >= 100 && initial.allowSize.h >= 44, initial.allowSize);
   check('hero headline is tightly set and visible navigation is readable', initial.h1Height <= 260 && initial.navCount === 6 && initial.navColors.length === 1 && initial.navColors[0] === 'rgb(246, 232, 195)', initial);
   check('primary CTA is red with cream text', initial.ctaBg === 'rgb(254, 1, 3)' && initial.ctaColor === 'rgb(246, 232, 195)', initial);
-  check('feedback form exists with an honest HeyForm fallback', initial.form && initial.heyformFallbackVisible, initial);
+  check('feedback uses the published self-hosted HeyForm and hides the email fallback', initial.heyformVisible && !initial.heyformFallbackVisible && initial.frameSrc === 'https://forms.prmlrecords.com/form/x7v20RVT' && initial.heyformFormId === 'x7v20RVT', initial);
   check('all launch links go to the live app path with attribution', initial.ctaLinks.length >= 2 && initial.ctaLinks.every((h) => h.startsWith('./app/?utm_source=loop_station_landing')), initial.ctaLinks);
   check('no analytics script is requested before consent', !requests.some((u) => /googletagmanager\.com|connect\.facebook\.net/.test(u)), requests.filter((u) => /googletagmanager|facebook/.test(u)));
   const guides = await evaluate(`Promise.all([...document.querySelectorAll('.ls-note')].map(async a => {
@@ -141,8 +144,8 @@ try {
   // Decline path: no tags, still fully usable.
   await evaluate(`document.querySelector('#ls-consent-decline').click()`);
   await delay(250);
-  const declined = await evaluate(`({ bannerGone: !document.querySelector('#ls-consent'), stored: localStorage.getItem('prml_cookies'), gtag: typeof window.gtag, fbq: typeof window.fbq, formVisible: !!document.querySelector('#ls-feedback-form').offsetParent })`);
-  check('Decline removes the banner and keeps analytics off', declined.bannerGone && declined.stored === 'declined' && declined.gtag === 'undefined' && declined.fbq === 'undefined' && declined.formVisible, declined);
+  const declined = await evaluate(`({ bannerGone: !document.querySelector('#ls-consent'), stored: localStorage.getItem('prml_cookies'), gtag: typeof window.gtag, fbq: typeof window.fbq, feedbackVisible: !!document.querySelector('#ls-heyform-slot').offsetParent })`);
+  check('Decline removes the banner and keeps analytics off', declined.bannerGone && declined.stored === 'declined' && declined.gtag === 'undefined' && declined.fbq === 'undefined' && declined.feedbackVisible, declined);
   await delay(500);
   check('decline triggers no analytics network request', !requests.some((u) => /googletagmanager\.com|connect\.facebook\.net/.test(u)), requests.filter((u) => /googletagmanager|facebook/.test(u)));
 
@@ -183,31 +186,24 @@ try {
   const privacy = await evaluate(`(() => { const rows = (window.dataLayer || []).map(a => Array.from(a)).filter(a => a[0] === 'event' && a[1] === 'privacy_test'); const p = rows.at(-1)?.[2] || {}; return { action: p.action, keys: Object.keys(p), json: JSON.stringify(p) }; })()`);
   check('analytics rejects email/feedback keys and sends only safe UI data', privacy.action === 'yes' && !/secret@example|private/.test(privacy.json) && !privacy.keys.includes('email') && !privacy.keys.includes('feedback_text'), privacy);
 
-  // Feedback form fallback and mailto composition.
-  await evaluate(`window.PRML_FEEDBACK_MAILTO_HANDLER = function(url){ window.__capturedMailto = url; };`);
-  await evaluate(`(() => {
-    document.querySelector('input[name="ls-ease"][value="5"]').click();
-    const outcome = document.querySelector('#ls-outcome'); outcome.value = 'It worked!'; outcome.dispatchEvent(new Event('change', { bubbles: true }));
-    document.querySelector('#ls-story').value = 'The buttons were clear.';
-    document.querySelector('#ls-story').dispatchEvent(new InputEvent('input', { bubbles: true }));
-    document.querySelector('#ls-email').value = 'visitor@example.com';
-    document.querySelector('#ls-device').value = 'Laptop';
-    document.querySelector('#ls-feedback-form').requestSubmit();
-    return true;
+  // Published self-hosted HeyForm is embedded in the feedback section.
+  await evaluate(`document.querySelector('#feedback').scrollIntoView({ block: 'center' }); 'scrolled'`);
+  const frameDeadline = Date.now() + 15000;
+  while (Date.now() < frameDeadline && !requests.some((u) => u.startsWith('https://forms.prmlrecords.com/form/x7v20RVT'))) await delay(250);
+  await waitFor(`(window.dataLayer || []).some(a => a[0] === 'event' && a[1] === 'feedback_form_loaded')`, 20000);
+  const heyform = await evaluate(`(() => {
+    const frame = document.querySelector('#ls-heyform-frame');
+    const rect = frame.getBoundingClientRect();
+    return {
+      src: frame.src, title: frame.title, width: Math.round(rect.width),
+      slotVisible: !document.querySelector('#ls-heyform-slot').hidden,
+      fallbackHidden: document.querySelector('#ls-feedback-fallback').hidden,
+      events: (window.dataLayer || []).filter(a => a[0] === 'event' && /feedback/.test(a[1])).map(a => a[1])
+    };
   })()`);
-  await delay(250);
-  const feedback = await evaluate(`(() => ({
-    mailto: window.__capturedMailto || '',
-    status: document.querySelector('#ls-form-status').textContent,
-    events: (window.dataLayer || []).filter(a => a[0] === 'event' && /feedback/.test(a[1])).map(a => a[1]),
-    leakedEmail: JSON.stringify(window.dataLayer || []).includes('visitor@example.com'),
-    provider: window.PRML_HEYFORM?.formId || ''
-  }))()`);
-  const mailtoDecoded = decodeURIComponent(feedback.mailto.replace(/\+/g, ' '));
-  check('feedback form composes an email to hello@ with the answers', feedback.mailto.startsWith('mailto:hello@prmlrecords.com?subject=') && mailtoDecoded.includes('Ease (1 = hard, 5 = easy): 5') && mailtoDecoded.includes('What happened: It worked!') && mailtoDecoded.includes('The buttons were clear.'), feedback);
-  check('feedback form start and submit are measured', feedback.events.includes('feedback_form_start') && feedback.events.includes('feedback_form_submit'), feedback.events);
-  check('feedback content and email never enter analytics data', feedback.leakedEmail === false, feedback);
-  check('feedback sub-path is the interim email mode because no HeyForm id is configured', feedback.provider === '' && feedback.status.includes('Opening your email app'), feedback);
+  check('the real HeyForm iframe is requested from forms.prmlrecords.com', requests.some((u) => u.startsWith('https://forms.prmlrecords.com/form/x7v20RVT')), requests.filter((u) => u.includes('forms.prmlrecords.com')).slice(0, 5));
+  check('the embedded HeyForm fills the feedback panel and the fallback stays hidden', heyform.slotVisible && heyform.fallbackHidden && heyform.width >= 300 && heyform.title.length > 10, heyform);
+  check('HeyForm load is measured after consent', heyform.events.includes('feedback_form_loaded'), heyform.events);
 
   // The published app itself.
   await navigate(`${SITE}/loop-station/app/`);
@@ -248,9 +244,9 @@ try {
   // Mobile landing layout.
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await navigate(`${SITE}/loop-station/`);
-  const mobile = await evaluate(`(() => { const btn = document.querySelector('.nav2__burger'); const cta = document.querySelector('.ls-hero .ls-btn--primary'); const rate = document.querySelector('.ls-rating label'); return { width: innerWidth, scrollW: document.documentElement.scrollWidth, burger: getComputedStyle(btn).display, ctaW: Math.round(cta.getBoundingClientRect().width), rateH: Math.round(rate.getBoundingClientRect().height), rateW: Math.round(rate.getBoundingClientRect().width), formW: Math.round(document.querySelector('#ls-feedback-form').getBoundingClientRect().width), overflow: document.documentElement.scrollWidth > innerWidth }; })()`);
+  const mobile = await evaluate(`(() => { const btn = document.querySelector('.nav2__burger'); const cta = document.querySelector('.ls-hero .ls-btn--primary'); const frame = document.querySelector('#ls-heyform-frame'); return { width: innerWidth, scrollW: document.documentElement.scrollWidth, burger: getComputedStyle(btn).display, ctaW: Math.round(cta.getBoundingClientRect().width), frameW: Math.round(frame.getBoundingClientRect().width), fallbackHidden: document.querySelector('#ls-feedback-fallback').hidden, overflow: document.documentElement.scrollWidth > innerWidth }; })()`);
   check('390px landing reflows without sideways scrolling', mobile.width === 390 && mobile.overflow === false && mobile.burger === 'flex' && mobile.ctaW >= 320, mobile);
-  check('mobile form controls remain touch-sized', mobile.rateH >= 44 && mobile.rateW >= 44 && mobile.formW <= 390, mobile);
+  check('mobile feedback iframe fits inside the viewport', mobile.frameW >= 300 && mobile.frameW <= 390 && mobile.fallbackHidden, mobile);
   await shot('landing-mobile.png', true);
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
 

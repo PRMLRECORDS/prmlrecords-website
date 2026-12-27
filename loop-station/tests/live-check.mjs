@@ -22,13 +22,14 @@ function check(name, ok, detail = null) {
 await mkdir(OUT, { recursive: true });
 
 const targets = await fetch(`${CDP}/json`).then((r) => r.json());
-const target = targets.find((item) => item.type === 'page');
+const target = targets.find((item) => item.type === 'page' && item.url.startsWith('http'));
 const ws = new WebSocket(target.webSocketDebuggerUrl);
 await new Promise((resolve, reject) => { ws.addEventListener('open', resolve, { once: true }); ws.addEventListener('error', reject, { once: true }); });
 let nextId = 0;
 const pending = new Map();
 const exceptions = [];
 const consoleErrors = [];
+const requests = [];
 ws.addEventListener('message', (event) => {
   const msg = JSON.parse(event.data);
   if (msg.id && pending.has(msg.id)) {
@@ -38,6 +39,7 @@ ws.addEventListener('message', (event) => {
   }
   if (msg.method === 'Runtime.exceptionThrown') exceptions.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
   if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') consoleErrors.push((msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' '));
+  if (msg.method === 'Network.requestWillBeSent') requests.push(msg.params.request.url);
 });
 function send(method, params = {}) {
   const id = ++nextId;
@@ -107,6 +109,16 @@ try {
   check('LIVE landing links to the app and feedback form', landing.appLinks.length >= 2 && landing.appLinks.every((h) => h.startsWith('./app/')) && landing.feedback && landing.privacy, landing);
   check('LIVE landing carries the AdSense ownership meta tag', landing.adsenseMeta === 'ca-pub-6350346617000948', landing.adsenseMeta);
   await shot('live-landing-desktop.png');
+
+  const embedConfig = await evaluate(`({ formId: window.PRML_HEYFORM?.formId || '', src: document.querySelector('#ls-heyform-frame')?.src || '', fallbackHidden: document.querySelector('#ls-feedback-fallback')?.hidden, visible: !document.querySelector('#ls-heyform-slot')?.hidden })`);
+  check('LIVE feedback section is wired to the published self-hosted HeyForm', embedConfig.formId === 'x7v20RVT' && embedConfig.src === 'https://forms.prmlrecords.com/form/x7v20RVT' && embedConfig.fallbackHidden && embedConfig.visible, embedConfig);
+  await evaluate(`document.querySelector('#feedback').scrollIntoView({ block: 'center' }); 'scrolled'`);
+  const embedDeadline = Date.now() + 20000;
+  while (Date.now() < embedDeadline && !requests.some((u) => u.startsWith('https://forms.prmlrecords.com/form/x7v20RVT'))) await delay(250);
+  const heyformLoaded = requests.some((u) => u.startsWith('https://forms.prmlrecords.com/form/x7v20RVT'));
+  check('LIVE browser actually requests the embedded HeyForm iframe', heyformLoaded, requests.filter((u) => u.includes('forms.prmlrecords.com')).slice(0, 5));
+  await delay(1200);
+  await shot('live-heyform-embed.png');
 
   const guides = await evaluate(`Promise.all([...document.querySelectorAll('.ls-note')].map(async a => { const r = await fetch(a.href); const t = await r.text(); return { href: a.getAttribute('href'), status: r.status, hasHeading: /<h1[\\s>]/.test(t) }; }))`);
   check('LIVE Field Notes guides return 200 with real article pages', guides.length === 3 && guides.every((g) => g.status === 200 && g.hasHeading), guides);
