@@ -12,6 +12,7 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.resolve(ROOT, '..', '..', '..', '..', 'deliverables', 'loop-station-website-launch-2026-12-27');
 const CDP = process.env.CDP_URL || 'http://127.0.0.1:9226';
 const SITE = 'https://prmlrecords.com';
+const cacheBust = Date.now();
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const checks = [];
 function check(name, ok, detail = null) {
@@ -78,7 +79,7 @@ try {
   await send('Network.setCacheDisabled', { cacheDisabled: true });
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
 
-  const landUrl = `${SITE}/loop-station/?deploy=8ea0d48`;
+  const landUrl = `${SITE}/loop-station/?deploy=${cacheBust}`;
   let deployed = false;
   for (let attempt = 0; attempt < 20; attempt++) {
     await navigate(landUrl);
@@ -108,7 +109,7 @@ try {
   const ads = await evaluate(`fetch('/ads.txt', {cache:'no-store'}).then(r => r.text()).then(t => ({status:200,text:t.trim()}))`);
   check('LIVE ads.txt still authorizes the existing AdSense publisher', ads.text === 'google.com, pub-6350346617000948, DIRECT, f08c47fec0942fa0', ads);
 
-  await navigate(`${SITE}/loop-station/app/?deploy=8ea0d48`);
+  await navigate(`${SITE}/loop-station/app/?deploy=${cacheBust}`);
   await waitFor(`!!window.__PRML__ && document.querySelectorAll('.loop-card').length === 5`, 20000);
   const app = await evaluate(`({ title: document.title, cards: document.querySelectorAll('.loop-card').length, api: !!window.__PRML__, width: innerWidth, scrollWidth: document.documentElement.scrollWidth, surface: document.documentElement.getAttribute('data-prml-surface'), consent: !!document.querySelector('#ls-consent'), analyticsScript: [...document.scripts].some(s => /analytics\.js/.test(s.src)), css: [...document.styleSheets].some(s => (s.href || '').includes('/loop-station/app/css/app.css')) })`);
   check('LIVE app loads all five loops at /loop-station/app/', app.cards === 5 && app.api && app.surface === 'looper_app' && app.analyticsScript && app.css, app);
