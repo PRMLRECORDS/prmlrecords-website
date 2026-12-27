@@ -1,11 +1,11 @@
-﻿/* ================================================================
+/* ================================================================
    PRML Records - Service Worker
    Strategy: network-first for HTML (always-fresh), cache-first
    for fingerprintable static assets (css/js/images/fonts).
    CACHE_VERSION is auto-bumped on every deploy by
    scripts/prml-deploy-prep.ps1
    ================================================================ */
-const CACHE_VERSION = '20260803-182646'; // replaced at deploy time
+const CACHE_VERSION = '20261227-loop-station'; // replaced at deploy time
 const CACHE_NAME = `prml-${CACHE_VERSION}`;
 
 const PRECACHE_ASSETS = [

@@ -11,6 +11,22 @@ const STRIPE_URL = 'https://prml-checkout.vercel.app/checkout';  // Vercel check
 const STRIPE_FEE = 6.00;
 const PRML_T0 = Date.now();  // bot time-trap baseline                                      // flat $6 transaction fee
 
+/* Keep the new product discoverable from the shared navigation on every page
+   that uses this script. The Loop Station landing page has its own static nav. */
+function injectLoopStationNav() {
+  const links = document.querySelector('.nav2__links');
+  if (!links || links.querySelector('a[href*="loop-station"]')) return;
+  const more = [...links.children].find(el => {
+    const a = el.querySelector(':scope > .nav2__link');
+    return a && a.getAttribute('href') === '#';
+  });
+  const item = document.createElement('div');
+  item.className = 'nav2__item';
+  item.innerHTML = '<a class="nav2__link" href="/loop-station/?utm_source=site_nav&amp;utm_medium=nav&amp;utm_campaign=loop_station_launch">Loop Station</a>';
+  if (more) links.insertBefore(item, more);
+  else links.appendChild(item);
+}
+
 /* ── Stripe Payment Link Map (loaded from products.json at init) ── */
 let _productCatalog = [];
 (async function loadProductCatalog() {
@@ -806,6 +822,7 @@ async function loadAllPosts(containerId = 'all-posts') {
 ════════════════════════════════════════════════════ */
 
 document.addEventListener('DOMContentLoaded', () => {
+  injectLoopStationNav();
   initReveal();
   initFAQ();
   updateCartUI();

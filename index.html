@@ -233,6 +233,7 @@ setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(
           <a class="nav2__drop-link" href="how-it-works.html">How It Works</a>
         </div>
       </div>
+      <div class="nav2__item"><a class="nav2__link" href="loop-station/?utm_source=homepage&amp;utm_medium=nav&amp;utm_campaign=loop_station_launch">Loop Station</a></div>
       <div class="nav2__item">
         <a class="nav2__link" href="#">More <span class="nav2__caret">&#9662;</span></a>
         <div class="nav2__dropdown">
@@ -269,6 +270,7 @@ setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(
     <div class="hero__ctas rev rev-4">
       <a class="btn btn--red" href="services.html?utm_source=homepage&utm_medium=hero&utm_campaign=services">Our Services →</a>
       <a class="btn btn--out" href="contact.html?utm_source=homepage&utm_medium=hero&utm_campaign=quote-request">Start A Project</a>
+      <a class="btn" href="loop-station/?utm_source=homepage&utm_medium=hero&utm_campaign=loop_station_launch" style="background:#2E2D2D;color:#F6E8C3;border:2px solid #2E2D2D">Try Loop Station →</a>
     </div>
     <div class="hero__stats rev rev-4">
       <div><div class="stat-n">40+</div><div class="stat-l">Services</div></div>
@@ -649,7 +651,7 @@ setTimeout(function(){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(
 </div>
 <script src="js/main.js" defer></script>
 <script src="js/sheets-fetcher.js" defer></script>
-<script>if(document.getElementById("featured-posts"))loadFeaturedPosts();</script>
+<script>window.addEventListener('DOMContentLoaded',function(){if(document.getElementById('featured-posts')&&typeof loadFeaturedPosts==='function')loadFeaturedPosts();});</script>
 <!-- SW registration + auto-update handled by /js/cache-bust.js -->
 <script src="js/cache-bust.js" defer></script>
 <script src="js/cookie-consent.js" defer></script>

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" data-prml-surface="looper_app">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2E2D2D">
+  <meta name="description" content="PRML Loop Station — a big-button loop recorder with audio interface support and With FX, Without FX, or Both WAV saves.">
+  <title>PRML Loop Station — Make a loop</title>
+  <link rel="canonical" href="https://www.prmlrecords.com/loop-station/app/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#loops-heading">Skip to your loops</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" aria-label="PRML RECORDS Loop Station">
+        <img src="assets/prml-mark.svg" width="48" height="48" alt="">
+        <span class="brand-name">PRML</span>
+        <span class="brand-product">Loop Station</span>
+      </div>
+      <div class="top-actions">
+        <button id="sound-btn" class="tool-button" type="button">
+          <span class="tool-icon" aria-hidden="true">♪</span>
+          <span>Sound setup</span>
+          <span id="sound-dot" class="status-dot" aria-hidden="true"></span>
+        </button>
+        <button id="tools-btn" class="tool-button" type="button">
+          <span class="tool-icon" aria-hidden="true">•••</span>
+          <span>More tools</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">PRML LOOP STATION</p>
+        <h1 id="page-title">Make a loop!</h1>
+        <p class="lead">Tap a big button. Make a sound. Tap it again. It plays on repeat.</p>
+        <p id="sound-state" class="sound-state">No microphone yet. Tap <strong>Sound setup</strong> when you are ready.</p>
+      </div>
+      <div class="now-card" aria-label="What is happening now">
+        <div class="now-leading">
+          <span id="transport-dot" class="now-dot" aria-hidden="true"></span>
+          <div>
+            <p class="now-kicker">Right now</p>
+            <p id="transport-state" class="now-state">Ready when you are</p>
+            <p id="transport-detail" class="now-detail">Nothing recorded yet.</p>
+          </div>
+        </div>
+        <div class="now-tempo" aria-label="Tempo">
+          <output id="tempo-readout" class="tempo-readout">— <small>BPM</small></output>
+          <span class="tempo-caption">Tempo</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps" aria-label="How to make a loop">
+      <ol class="steps-list">
+        <li><span class="step-number" aria-hidden="true">1</span><span>Tap <strong>Record</strong></span></li>
+        <li><span class="step-number" aria-hidden="true">2</span><span>Make your sound</span></li>
+        <li><span class="step-number" aria-hidden="true">3</span><span>Tap <strong>Finish</strong></span></li>
+        <li><span class="step-number" aria-hidden="true">4</span><span>Add more or save it</span></li>
+      </ol>
+    </section>
+
+    <section class="loops-section" aria-labelledby="loops-heading">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Your sound</p>
+          <h2 id="loops-heading" tabindex="-1">Your loops</h2>
+        </div>
+        <button id="play-all" class="btn btn-dark" type="button">
+          <span id="play-all-icon" aria-hidden="true">▶</span>
+          <span id="play-all-label">Play everything</span>
+        </button>
+      </div>
+      <div id="loops" class="loops" aria-live="off"></div>
+    </section>
+
+    <section class="save-banner" aria-labelledby="save-heading">
+      <div>
+        <p class="eyebrow">Keep it forever</p>
+        <h2 id="save-heading">Made something good?</h2>
+        <p>Save your loop to your computer. Pick with FX, without FX, or both.</p>
+      </div>
+      <button class="btn btn-primary btn-big" type="button" data-open-save>
+        <span aria-hidden="true">▼</span>
+        <span>Save my recording</span>
+      </button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>PRML RECORDS</span>
+    <span>Art. Community. Technology.</span>
+  </footer>
+
+  <!-- SOUND SETUP -->
+  <dialog id="sound-dialog" class="sheet" aria-labelledby="sound-title">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <div>
+          <p class="eyebrow">Step 1</p>
+          <h2 id="sound-title">Sound setup</h2>
+        </div>
+        <button id="sound-close-x" class="icon-button" type="button" aria-label="Close sound setup">×</button>
+      </div>
+      <p class="sheet-lead">Use your device's microphone, or plug in an audio interface. Pick where sound comes in and where you want to hear it.</p>
+
+      <section class="setup-block" aria-labelledby="input-heading">
+        <h3 id="input-heading">What will you record?</h3>
+        <label for="input-select">Microphone or audio interface</label>
+        <select id="input-select">
+          <option value="">Default microphone</option>
+        </select>
+        <label for="input-channel">Which input channels?</label>
+        <select id="input-channel">
+          <option value="stereo">Both inputs (1 + 2)</option>
+          <option value="left">Input 1 only</option>
+          <option value="right">Input 2 only</option>
+        </select>
+        <div class="meter-row">
+          <canvas id="setup-input-meter" class="meter" width="320" height="18" aria-label="Live microphone level"></canvas>
+          <span id="setup-meter-label" class="meter-label">Waiting for sound</span>
+        </div>
+        <p id="input-hint" class="field-hint" role="status" aria-live="polite">Tap “Turn on this sound” to let the app use your microphone.</p>
+      </section>
+
+      <section class="setup-block" aria-labelledby="output-heading">
+        <h3 id="output-heading">Where will you listen?</h3>
+        <label for="output-select">Speakers or headphones</label>
+        <select id="output-select">
+          <option value="">System default</option>
+        </select>
+        <p id="output-hint" class="field-hint">Choose the speakers or headphones connected to your interface.</p>
+      </section>
+
+      <p id="sound-format" class="format-line">Sample rate and latency will appear here.</p>
+      <p id="sound-error" class="inline-error" role="alert" hidden></p>
+
+      <div class="sheet-actions">
+        <button id="sound-refresh" class="btn btn-quiet" type="button">Refresh devices</button>
+        <button id="sound-use" class="btn btn-primary" type="button" autofocus>Turn on this sound</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MORE TOOLS -->
+  <dialog id="tools-dialog" class="sheet sheet-wide" aria-labelledby="tools-title">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <div>
+          <p class="eyebrow">Optional</p>
+          <h2 id="tools-title">More tools</h2>
+        </div>
+        <button id="tools-close-x" class="icon-button" type="button" aria-label="Close more tools">×</button>
+      </div>
+      <p class="sheet-lead">You do not need these to make a loop. They are here when you want to change the sound or use a MIDI controller.</p>
+
+      <details class="tool-panel">
+        <summary>Tempo, count-in &amp; click</summary>
+        <div class="tool-body">
+          <div class="field-grid">
+            <label class="field-stack" for="menu-bpm">
+              <span>Tempo (BPM)</span>
+              <input id="menu-bpm" type="number" min="40" max="240" step="0.1" placeholder="Auto">
+            </label>
+            <label class="field-stack" for="menu-countin">
+              <span>Count-in before recording</span>
+              <select id="menu-countin">
+                <option value="0" selected>Off</option>
+                <option value="1">1 bar</option>
+                <option value="2">2 bars</option>
+              </select>
+            </label>
+          </div>
+          <div class="button-row">
+            <button id="tap-tempo" class="btn btn-quiet" type="button">Tap tempo</button>
+            <button id="tempo-down" class="btn btn-quiet" type="button">− 1 BPM</button>
+            <button id="tempo-up" class="btn btn-quiet" type="button">+ 1 BPM</button>
+          </div>
+          <label class="check-row"><input id="menu-metronome" type="checkbox"><span>Play a click while recording</span></label>
+        </div>
+      </details>
+
+      <details id="fx-details" class="tool-panel">
+        <summary>Change how a loop sounds (FX)</summary>
+        <div class="tool-body">
+          <label for="fx-track-select">Which loop?</label>
+          <select id="fx-track-select">
+            <option value="1">Loop 1</option>
+            <option value="2">Loop 2</option>
+            <option value="3">Loop 3</option>
+            <option value="4">Loop 4</option>
+            <option value="5">Loop 5</option>
+          </select>
+          <div class="fx-grid">
+            <label class="fx-field"><span>Compressor</span><input data-fx="compThreshold" type="range" min="-60" max="0" step="1" value="-24"></label>
+            <label class="fx-field"><span>Drive</span><input data-fx="drive" type="range" min="0" max="1" step="0.01" value="0"></label>
+            <label class="fx-field"><span>Bitcrush</span><input data-fx="bitcrush" type="range" min="0" max="1" step="0.01" value="0"></label>
+            <label class="fx-field"><span>Filter</span><input data-fx="lowpass" type="range" min="200" max="20000" step="10" value="20000"></label>
+            <label class="fx-field"><span>Delay</span><input data-fx="delaySend" type="range" min="0" max="1" step="0.01" value="0"></label>
+            <label class="fx-field"><span>Reverb</span><input data-fx="reverbSend" type="range" min="0" max="1" step="0.01" value="0"></label>
+            <label class="fx-field"><span>Low tone</span><input data-fx="low" type="range" min="-12" max="12" step="0.5" value="0"></label>
+            <label class="fx-field"><span>Mid tone</span><input data-fx="mid" type="range" min="-12" max="12" step="0.5" value="0"></label>
+            <label class="fx-field"><span>High tone</span><input data-fx="high" type="range" min="-12" max="12" step="0.5" value="0"></label>
+          </div>
+          <button id="fx-reset" class="btn btn-quiet" type="button">Reset this loop's FX</button>
+        </div>
+      </details>
+
+      <details class="tool-panel">
+        <summary>MIDI controller &amp; learn</summary>
+        <div class="tool-body">
+          <label for="menu-controller">Controller preset</label>
+          <select id="menu-controller"><option value="">None (use MIDI Learn)</option></select>
+          <p id="midi-status" class="field-hint">MIDI is not connected yet.</p>
+          <button id="midi-connect" class="btn btn-quiet" type="button">Connect MIDI controller</button>
+          <p class="field-hint">MIDI Learn: tap a target, then move a control on your controller.</p>
+          <div id="learn-list" class="learn-list"></div>
+          <p id="learn-status" class="field-hint">No target armed.</p>
+          <div class="button-row">
+            <button id="midi-save" class="btn btn-quiet" type="button">Save map</button>
+            <button id="midi-export" class="btn btn-quiet" type="button">Export map</button>
+            <button id="midi-import" class="btn btn-quiet" type="button">Import map</button>
+          </div>
+          <input id="midi-file" type="file" accept=".json,application/json" hidden>
+        </div>
+      </details>
+
+      <div class="sheet-actions">
+        <button id="tools-close" class="btn btn-dark" type="button">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- SAVE TO HARD DRIVE -->
+  <dialog id="save-dialog" class="sheet" aria-labelledby="save-title">
+    <div class="sheet-inner">
+      <div class="sheet-head">
+        <div>
+          <p class="eyebrow">Ready to keep</p>
+          <h2 id="save-title">Save your recording</h2>
+        </div>
+        <button id="save-close-x" class="icon-button" type="button" aria-label="Close save recording">×</button>
+      </div>
+      <p class="sheet-lead">Your files go to your computer's <strong>Downloads</strong> folder. They are WAV audio files that open in any music app.</p>
+      <fieldset class="save-choices">
+        <legend>What do you want to save?</legend>
+        <label class="save-choice">
+          <input type="radio" name="save-mode" value="both" checked>
+          <span class="save-choice-text">
+            <strong>Both</strong>
+            <span>With FX and without FX. One ZIP file with two WAVs.</span>
+          </span>
+        </label>
+        <label class="save-choice">
+          <input type="radio" name="save-mode" value="with-fx">
+          <span class="save-choice-text">
+            <strong>With FX</strong>
+            <span>The finished mix, including your effects.</span>
+          </span>
+        </label>
+        <label class="save-choice">
+          <input type="radio" name="save-mode" value="without-fx">
+          <span class="save-choice-text">
+            <strong>Without FX (clean)</strong>
+            <span>Your loops with volume and pan only. No effects.</span>
+          </span>
+        </label>
+      </fieldset>
+      <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+      <progress id="save-progress" class="save-progress" hidden aria-label="Making your audio files"></progress>
+      <div class="sheet-actions">
+        <button id="save-not-now" class="btn btn-quiet" type="button">Not now</button>
+        <button id="save-download" class="btn btn-primary" type="button" autofocus>Save to Downloads</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- CLEAR CONFIRMATION -->
+  <dialog id="clear-dialog" class="sheet sheet-small" aria-labelledby="clear-title">
+    <div class="sheet-inner">
+      <p class="eyebrow">Careful</p>
+      <h2 id="clear-title">Clear this loop?</h2>
+      <p id="clear-copy" class="sheet-lead">This removes the sound from this loop.</p>
+      <form method="dialog" class="sheet-actions">
+        <button class="btn btn-quiet" value="cancel" autofocus>Keep it</button>
+        <button class="btn btn-primary" value="clear">Clear loop</button>
+      </form>
+    </div>
+  </dialog>
+
+  <template id="track-template">
+    <article class="loop-card" data-track-id="">
+      <header class="loop-head">
+        <h3 class="loop-title" aria-label="Loop 1"><span class="loop-num" aria-hidden="true">1</span><span class="loop-index" aria-hidden="true">Loop</span></h3>
+        <span class="loop-state" data-role="status">Empty</span>
+      </header>
+      <button class="loop-pad" data-action="pad" type="button">
+        <span class="pad-icon" aria-hidden="true">●</span>
+        <span class="pad-label">Record</span>
+      </button>
+      <p class="loop-help" data-role="help">Tap to start recording.</p>
+      <div class="loop-progress" aria-hidden="true"><span class="progress-fill"></span></div>
+      <div class="loop-meta">
+        <span class="loop-time" data-role="time">—</span>
+        <button class="btn btn-add" data-action="add" type="button" hidden><span aria-hidden="true">+</span> Add a sound</button>
+      </div>
+      <details class="loop-options">
+        <summary>More options for Loop 1</summary>
+        <div class="loop-options-body">
+          <label class="range-label" for="loop-volume-1">Volume</label>
+          <input id="loop-volume-1" data-action="volume" type="range" min="0" max="1" step="0.01" value="0.82">
+          <div class="button-row">
+            <button class="btn btn-small" data-action="undo" type="button" disabled>Undo last add</button>
+            <button class="btn btn-small" data-action="redo" type="button" disabled>Redo</button>
+          </div>
+          <div class="button-row">
+            <button class="btn btn-small" data-action="fx" type="button">Change FX</button>
+            <button class="btn btn-small" data-action="clear" type="button" disabled>Clear loop</button>
+          </div>
+        </div>
+      </details>
+    </article>
+  </template>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <noscript><p class="noscript">PRML Loop Station needs JavaScript to record and play audio.</p></noscript>
+  <script src="../analytics.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

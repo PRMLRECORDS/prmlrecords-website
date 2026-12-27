@@ -65,6 +65,18 @@ services:
         source: /blog
         destination: /blog/index.html
       - type: rewrite
+        source: /loop-station
+        destination: /loop-station/index.html
+      - type: rewrite
+        source: /loop-station/
+        destination: /loop-station/index.html
+      - type: rewrite
+        source: /loop-station/app
+        destination: /loop-station/app/index.html
+      - type: rewrite
+        source: /loop-station/app/
+        destination: /loop-station/app/index.html
+      - type: rewrite
         source: /*
         destination: /index.html
 

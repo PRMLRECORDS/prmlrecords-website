@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="1000.0001"
+   height="1000.0001"
+   viewBox="0 0 264.58335 264.58336"
+   version="1.1"
+   id="svg8"
+   inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
+   sodipodi:docname="PRML RECORDS LOGO copy.svg.2026_03_18_14_19_55.1.svg"
+   inkscape:export-filename="PRML_STUDIO\999_TO_BE_ORGANIZED\PRML-Records-Logo-Official.svg"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   inkscape:export-batch-name="PRML RECORDS LOGO official favicon"
+   inkscape:export-batch-path="PRML_STUDIO\999_TO_BE_ORGANIZED\Logo\Official Logo"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <defs
+     id="defs2">
+    <font
+       horiz-adv-x="1024"
+       id="font827"
+       inkscape:label="font 1"
+       horiz-origin-x="0"
+       horiz-origin-y="0"
+       vert-origin-x="512"
+       vert-origin-y="768"
+       vert-adv-y="1024">
+      <font-face
+         units-per-em="1024"
+         id="font-face829"
+         font-family="SVGFont 1" />
+      <missing-glyph
+         d="M0,0h1000v1024h-1000z"
+         id="missing-glyph831" />
+    </font>
+  </defs>
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="0.02"
+     inkscape:cx="13175"
+     inkscape:cy="4375"
+     inkscape:document-units="mm"
+     inkscape:current-layer="layer1"
+     showgrid="false"
+     units="px"
+     inkscape:snap-page="true"
+     inkscape:snap-object-midpoints="true"
+     inkscape:snap-bbox="true"
+     inkscape:bbox-paths="true"
+     inkscape:bbox-nodes="true"
+     inkscape:snap-bbox-edge-midpoints="false"
+     inkscape:window-width="1360"
+     inkscape:window-height="697"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:showpageshadow="2"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <metadata
+     id="metadata5">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-518.31093,-172.1761)">
+    <g
+       id="g84">
+      <circle
+         id="circle24"
+         cx="650.6026"
+         cy="304.46777"
+         style="fill:#2e2d2d;fill-opacity:1;stroke-width:0.267319"
+         r="132.29167"
+         inkscape:export-filename="PRML_STUDIO\999_TO_BE_ORGANIZED\PRML-Records-Logo-Official-favicon.svg"
+         inkscape:export-xdpi="9.2159996"
+         inkscape:export-ydpi="9.2159996" />
+      <circle
+         r="81.758629"
+         style="fill:#f6e8c3;fill-opacity:1;stroke-width:0.165208"
+         cy="304.46777"
+         cx="650.6026"
+         id="circle23" />
+      <ellipse
+         style="fill:#635d52;fill-opacity:1;stroke-width:0.0999887"
+         id="ellipse27"
+         cx="650.6026"
+         cy="304.46777"
+         rx="7.5154076"
+         ry="7.3732886" />
+      <text
+         xml:space="preserve"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:53.8269px;line-height:1.25;font-family:'Rubik Mono One';-inkscape-font-specification:'Rubik Mono One';letter-spacing:0px;word-spacing:0px;fill:#fe0103;fill-opacity:1;stroke:none;stroke-width:1.34568"
+         x="616.19196"
+         y="304.54565"
+         id="text9"
+         transform="scale(0.93837918,1.0656673)"><tspan
+           sodipodi:role="line"
+           id="tspan9"
+           x="616.19196"
+           y="304.54565"
+           style="font-style:italic;font-variant:normal;font-weight:900;font-stretch:normal;font-family:Rubik;-inkscape-font-specification:'Rubik Heavy Italic';fill:#fe0103;fill-opacity:1;stroke-width:1.34568">PRML</tspan></text>
+    </g>
+  </g>
+</svg>
