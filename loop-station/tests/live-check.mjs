@@ -117,7 +117,7 @@ try {
   while (Date.now() < embedDeadline && !requests.some((u) => u.startsWith('https://forms.prmlrecords.com/form/x7v20RVT'))) await delay(250);
   const heyformLoaded = requests.some((u) => u.startsWith('https://forms.prmlrecords.com/form/x7v20RVT'));
   check('LIVE browser actually requests the embedded HeyForm iframe', heyformLoaded, requests.filter((u) => u.includes('forms.prmlrecords.com')).slice(0, 5));
-  await delay(1200);
+  await delay(5000);
   await shot('live-heyform-embed.png');
 
   const guides = await evaluate(`Promise.all([...document.querySelectorAll('.ls-note')].map(async a => { const r = await fetch(a.href); const t = await r.text(); return { href: a.getAttribute('href'), status: r.status, hasHeading: /<h1[\\s>]/.test(t) }; }))`);
