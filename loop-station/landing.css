@@ -1,20 +1,20 @@
 @font-face {
   font-family: 'Rubik Mono One';
-  src: url('./app/fonts/RubikMonoOne-Regular.woff2') format('woff2');
+  src: url('./fonts/RubikMonoOne-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: block;
 }
 @font-face {
   font-family: 'Odibee Sans';
-  src: url('./app/fonts/OdibeeSans-Regular.woff2') format('woff2');
+  src: url('./fonts/OdibeeSans-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: block;
 }
 @font-face {
   font-family: 'Roboto Slab';
-  src: url('./app/fonts/RobotoSlab-Variable.woff2') format('woff2');
+  src: url('./fonts/RobotoSlab-Variable.woff2') format('woff2');
   font-weight: 100 900;
   font-style: normal;
   font-display: block;

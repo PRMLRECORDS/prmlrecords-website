@@ -101,6 +101,8 @@ try {
   }
   if (!deployed) throw new Error('Render did not publish /loop-station/ within the polling window');
 
+  await evaluate(`document.fonts.ready.then(() => true)`);
+  await waitFor(`document.fonts.check('16px "Rubik Mono One"')`, 15000);
   const landing = await evaluate(`(() => ({
     title: document.title, url: location.href, width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
     h1: document.querySelector('.ls-hero h1')?.textContent.trim(),
