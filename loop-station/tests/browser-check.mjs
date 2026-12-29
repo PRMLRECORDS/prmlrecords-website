@@ -131,7 +131,7 @@ try {
   check('hero headline is tightly set and visible navigation is readable', initial.h1Height <= 260 && initial.navCount === 6 && initial.navColors.length === 1 && initial.navColors[0] === 'rgb(246, 232, 195)', initial);
   check('primary CTA is red with cream text', initial.ctaBg === 'rgb(254, 1, 3)' && initial.ctaColor === 'rgb(246, 232, 195)', initial);
   check('feedback uses the published self-hosted HeyForm and hides the email fallback', initial.heyformVisible && !initial.heyformFallbackVisible && initial.frameSrc === 'https://forms.prmlrecords.com/form/x7v20RVT' && initial.heyformFormId === 'x7v20RVT', initial);
-  check('all launch links go to the live app path with attribution', initial.ctaLinks.length >= 2 && initial.ctaLinks.every((h) => h.startsWith('./app/?utm_source=loop_station_landing')), initial.ctaLinks);
+  check('all launch links go to the published access request form with attribution', initial.ctaLinks.length >= 2 && initial.ctaLinks.every((h) => h.startsWith('https://forms.prmlrecords.com/form/CUMLgKqd?utm_source=loop_station_landing')), initial.ctaLinks);
   check('no analytics script is requested before consent', !requests.some((u) => /googletagmanager\.com|connect\.facebook\.net/.test(u)), requests.filter((u) => /googletagmanager|facebook/.test(u)));
   const guides = await evaluate(`Promise.all([...document.querySelectorAll('.ls-note')].map(async a => {
     const r = await fetch(a.href); const text = await r.text();
@@ -217,10 +217,13 @@ try {
       cards: document.querySelectorAll('.loop-card').length, api: !!window.__PRML__, width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
       surface: document.documentElement.getAttribute('data-prml-surface'), consentGone: !document.querySelector('#ls-consent'),
       gaSurface: configs.some(c => c.page_surface === 'looper_app'),
-      hasGtag: typeof window.gtag === 'function', hasFbq: typeof window.fbq === 'function'
+      hasGtag: typeof window.gtag === 'function', hasFbq: typeof window.fbq === 'function',
+      logo: document.querySelector('.brand img')?.getAttribute('src') || '',
+      logoLoaded: (document.querySelector('.brand img')?.naturalWidth || 0) > 0
     };
   })()`);
   check('published app loads five loops at /loop-station/app/ without overflow', app.cards === 5 && app.api && app.width === 1440 && app.scrollWidth <= app.width && app.consentGone, app);
+  check('published app uses the approved PRML logo', app.logo === '../../assets/logo-official.svg' && app.logoLoaded, { logo: app.logo, logoLoaded: app.logoLoaded });
   check('app page view carries the looper_app surface', app.surface === 'looper_app' && app.gaSurface && app.hasGtag && app.hasFbq, app);
   await shot('app-desktop.png');
 

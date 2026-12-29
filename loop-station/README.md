@@ -4,7 +4,9 @@ Published paths:
 
 - `/loop-station/` — landing page, instructions, MPC test guide, feedback form
 - `/loop-station/app/` — the browser Loop Station (same tested build as the
-  PRML-LOOP-STATION `Web/` edition plus the website analytics hook)
+  PRML-LOOP-STATION `Web/` edition plus the website analytics hook). **Gated:**
+  reachable only after the beta access request form is completed (see below).
+  Marked `noindex, nofollow` and removed from the sitemap.
 - `/loop-station/guides/` — three original Field Notes:
   browser audio-interface setup, wet/dry/Both exports, and the MPC 3 Desktop
   VST3 test guide
@@ -81,6 +83,35 @@ The initial AGPL-3.0 developer-facing source is
 <https://docs.heyform.net/open-source/self-hosting>. No HeyForm API key belongs
 in this static-site folder.
 
+## Beta access gate — live
+
+The landing CTAs ("Request beta access") and the guide links point at the
+published **PRML Loop Station Beta Access Request** form
+<https://forms.prmlrecords.com/form/CUMLgKqd> (same self-hosted HeyForm). It
+collects name, email, optional Instagram handle, optional interest, and a
+required contact/privacy consent. On completion it redirects to
+`/loop-station/app/?access=<token>`.
+
+A Cloudflare Worker, `prml-loop-station-gate`, is routed on
+`prmlrecords.com/loop-station/app*` and `www.prmlrecords.com/loop-station/app*`:
+
+- no valid cookie/code → `302` to the access request form;
+- `?access=<token>` (SHA-256 checked against a constant) → `302` to the clean
+  app path and sets `prml_loop_access` (`HttpOnly; Secure; SameSite=Lax;
+  Path=/loop-station/app; Max-Age=2592000`);
+- with the cookie → proxies the app from the Render origin
+  (`prmlrecords-website.onrender.com`) to avoid a route loop, with
+  `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow`.
+
+Worker source: `deliverables/loop-station-gate-2026-12-29/loop-station-gate-worker.js`.
+The access token lives only in `.dsh/secrets/loop-station-gate.credentials.txt`
+(gitignored); never commit or print it. The app header uses the approved
+`assets/logo-official.svg` (the earlier custom mark was removed).
+
+The unreviewed liability-release / IP draft is **not** live; it stays in
+`deliverables/loop-station-beta-automation-2026-12-27/BETA-TERMS-DRAFT.md`
+pending attorney review (PAUSE 6). The live form is contact/consent only.
+
 ## Privacy copy
 
 `privacypolicy.html` section 3 (`#cookies`) now discloses Loop Station
@@ -102,12 +133,25 @@ Start a fresh Chrome with remote debugging on 9226, then:
 node loop-station/tests/browser-check.mjs
 ```
 
-Current acceptance result: **30/30 checks**. It covers pre-consent network
+Current acceptance result: **31/31 checks**. It covers pre-consent network
 blocking, decline, accept, GA4/Meta script load, CTA click events, PII-key
 filtering, the real HeyForm iframe loading after consent and hiding the email
-fallback, `/app/` load and `ui_click`, app outcome to GA4/Meta, three
+fallback, the access-form CTAs, `/app/` load with the approved PRML logo and
+`ui_click`, app outcome to GA4/Meta, three
 substantive Field Notes pages, mobile reflow, and zero console errors.
 Artifacts land in `deliverables/loop-station-website-launch-2026-12-27/`.
+
+Post-deploy live verification (fresh Chrome on 9226):
+
+```powershell
+node loop-station/tests/live-check.mjs
+```
+
+`live-check.mjs` reads the gate token from
+`.dsh/secrets/loop-station-gate.credentials.txt` (or `LOOP_STATION_ACCESS_TOKEN`)
+and proves: anonymous `/app/` → access form, access code → scoped protected
+cookie → app with the official logo, plus the existing live landing/blog/ads
+checks.
 
 ## AdSense readiness
 

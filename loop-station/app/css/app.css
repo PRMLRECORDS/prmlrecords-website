@@ -124,8 +124,8 @@ p, li { text-wrap: pretty; }
   min-width: 0;
 }
 .brand img {
-  width: 46px;
-  height: 46px;
+  width: 56px;
+  height: 56px;
   flex: none;
   border-radius: 50%;
   box-shadow: 0 0 0 2px var(--cream);
