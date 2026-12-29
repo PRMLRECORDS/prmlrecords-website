@@ -7,7 +7,7 @@
 
 const GAS_URL    = 'https://script.google.com/macros/s/AKfycbwdCUavnXyvWFRmtVQWoW9JTbGnKIOIdgEyP8Rt_m-V5buMEixkSOcGVgHjmE5OG1_7/exec';        // Apps Script /exec URL
 const STRIPE_PK  = 'pk_live_51IJPNBIEvKUNtDqenm2BfJJxvZKp5gcSpzilQq1AtgC9likIp8XJFsSZzjmo0z8M9IvwduJg34Op8D0jst1EmnjA00C3wRPaUv'; // pk_live_... or pk_test_...
-const STRIPE_URL = 'https://prml-checkout.vercel.app/checkout';  // Vercel checkout app (Airtable + Brevo emails)
+const STRIPE_URL = 'https://checkout.prmlrecords.com/checkout';  // Cloudflare Worker checkout (Stripe Checkout Sessions)
 const STRIPE_FEE = 6.00;
 const PRML_T0 = Date.now();  // bot time-trap baseline                                      // flat $6 transaction fee
 
@@ -506,7 +506,8 @@ async function proceedToStripe(depositOnly) {
         price: i.price,
         qty: i.qty || 1
       }));
-      url.searchParams.set('cart', btoa(JSON.stringify(cartData)));
+      // UTF-8-safe base64: item names contain an em dash (—) and btoa() alone throws on it.
+      url.searchParams.set('cart', btoa(unescape(encodeURIComponent(JSON.stringify(cartData)))));
       url.searchParams.set('deposit', '0');
       window.location.href = url.toString();
       return;

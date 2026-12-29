@@ -1,0 +1,13 @@
+name = "prml-checkout"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Secrets (set with the Cloudflare API or `wrangler secret put`):
+#   STRIPE_SECRET_KEY       restricted Stripe key: Checkout Sessions write
+#   STRIPE_WEBHOOK_SECRET   signing secret of the Worker's /webhook endpoint
+# Vars:
+#   SITE_URL                defaults to https://prmlrecords.com
+
+[vars]
+SITE_URL = "https://prmlrecords.com"

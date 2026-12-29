@@ -1,0 +1,10 @@
+{
+  "name": "prml-checkout-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "catalog": "node scripts/build-catalog.mjs",
+    "test": "node test.mjs"
+  }
+}
