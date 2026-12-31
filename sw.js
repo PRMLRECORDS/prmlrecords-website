@@ -5,7 +5,7 @@
    CACHE_VERSION is auto-bumped on every deploy by
    scripts/prml-deploy-prep.ps1
    ================================================================ */
-const CACHE_VERSION = '20261227-loop-station'; // replaced at deploy time
+const CACHE_VERSION = '20261230-admin-gate'; // replaced at deploy time
 const CACHE_NAME = `prml-${CACHE_VERSION}`;
 
 const PRECACHE_ASSETS = [
@@ -44,12 +44,23 @@ function isHTML(request) {
     (request.headers.get('accept') || '').includes('text/html');
 }
 
+// The PRML admin surface is gated by the prml-admin Worker. It must always go
+// straight to the network: never cache the login page, dashboard, repo payload,
+// auth shim, or the founder console (no stale auth state, no cached repo list).
+function isAdminSurface(pathname) {
+  return pathname.startsWith('/admin') ||
+    pathname.startsWith('/api/admin') ||
+    pathname === '/js/admin-auth.js' ||
+    pathname.startsWith('/PRMLfounderadminDCJ369');
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (isAdminSurface(url.pathname)) return;
 
   if (isHTML(req)) {
     event.respondWith(
