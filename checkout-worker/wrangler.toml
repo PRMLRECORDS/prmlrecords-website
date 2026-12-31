@@ -8,6 +8,12 @@ workers_dev = true
 #   STRIPE_WEBHOOK_SECRET   signing secret of the Worker's /webhook endpoint
 # Vars:
 #   SITE_URL                defaults to https://prmlrecords.com
+#   STRIPE_PUBLISHABLE_KEY  public pk_ key for Embedded Checkout on /donate.
+#                           Plain var, safe to expose; set at deploy. Leave it
+#                           unset and /donate shows a visible "not available"
+#                           state instead of a broken form.
+#   DONATE_RETURN_URL       optional override for the Stripe return_url; defaults
+#                           to https://checkout.prmlrecords.com/donate/thanks?session_id={CHECKOUT_SESSION_ID}
 
 [vars]
 SITE_URL = "https://prmlrecords.com"

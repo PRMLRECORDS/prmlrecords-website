@@ -5,12 +5,19 @@
  *   -> validates every line against the SERVER-SIDE catalog, creates a Stripe
  *      Checkout Session, and 303-redirects the browser to Stripe's hosted page.
  * POST /webhook  -> verifies the Stripe signature and acknowledges events.
+ * GET /donate                 -> branded Loop Station donation page.
+ * GET /donate/config          -> public config (publishable key + amount rules).
+ * POST /donate/session        -> embedded Stripe Checkout Session for a donation.
+ * GET /donate/thanks          -> branded thank-you page (Stripe return_url).
+ * GET /donate/fonts/<name>    -> allowlisted PRML font files, same-origin.
  * GET /          -> health JSON.
  *
  * Environment (Worker secrets, set via Cloudflare API or dashboard):
  *   STRIPE_SECRET_KEY          required: restricted key, Checkout Sessions write
  *   STRIPE_WEBHOOK_SECRET      optional until the webhook endpoint is registered
+ *   STRIPE_PUBLISHABLE_KEY     public pk_ key for Embedded Checkout
  *   SITE_URL                   optional: default https://prmlrecords.com
+ *   DONATE_RETURN_URL          optional: default https://checkout.prmlrecords.com/donate/thanks?session_id={CHECKOUT_SESSION_ID}
  *
  * Design notes:
  * - The browser NEVER supplies the price that is charged. `price` in the cart
@@ -19,6 +26,8 @@
  * - No SDK dependency: direct fetch to api.stripe.com keeps the Worker tiny.
  */
 import catalog from './catalog.js';
+import { publicDonationConfig, createDonationSession, fetchDonationFont } from './donate.js';
+import { renderDonatePage, renderThanksPage } from './donate-pages.js';
 
 const SITE_DEFAULT = 'https://prmlrecords.com';
 const MAX_LINES = 50;
@@ -28,6 +37,18 @@ function json(status, body) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+
+function html(request, status, body) {
+  return new Response(request.method === 'HEAD' ? null : body, {
+    status,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+    },
   });
 }
 
@@ -185,6 +206,7 @@ async function handleWebhook(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, '') || '/';
     if (url.pathname === '/' || url.pathname === '/health') {
       return json(200, { ok: true, service: 'prml-checkout', configured: Boolean(env.STRIPE_SECRET_KEY) });
     }
@@ -213,6 +235,47 @@ export default {
       });
       if (result.error) return json(result.status, { error: result.error });
       return Response.redirect(result.url, 303);
+    }
+    if (path === '/donate') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'Method not allowed' });
+      return html(request, 200, renderDonatePage());
+    }
+    if (path === '/donate/thanks') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'Method not allowed' });
+      return html(request, 200, renderThanksPage());
+    }
+    if (path === '/donate/config') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'Method not allowed' });
+      return json(200, publicDonationConfig(env));
+    }
+    if (path === '/donate/session') {
+      if (request.method !== 'POST') return json(405, { error: 'Method not allowed' });
+      const body = await request.json().catch(() => null);
+      if (!body || typeof body !== 'object' || Array.isArray(body)) {
+        return json(400, { error: 'Send a JSON body with amountCents.' });
+      }
+      const result = await createDonationSession(env, body.amountCents);
+      if (result.error) return json(result.status, { error: result.error });
+      return json(200, { clientSecret: result.clientSecret, sessionId: result.sessionId });
+    }
+    if (path.startsWith('/donate/fonts/')) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return json(405, { error: 'Method not allowed' });
+      let name;
+      try {
+        name = decodeURIComponent(path.slice('/donate/fonts/'.length));
+      } catch {
+        return json(404, { error: 'Font not found.' });
+      }
+      const font = await fetchDonationFont(name);
+      if (font.error) return json(font.status, { error: font.error });
+      return new Response(request.method === 'HEAD' ? null : font.body, {
+        status: 200,
+        headers: {
+          'content-type': font.contentType,
+          'cache-control': 'public, max-age=86400',
+          'x-content-type-options': 'nosniff',
+        },
+      });
     }
     return json(404, { error: 'Not found' });
   },

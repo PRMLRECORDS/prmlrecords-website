@@ -10,9 +10,48 @@ Checkout Session (multi-item carts and the 49 services with no Payment Link).
 | GET | `/` or `/health` | `{ ok, service, configured }` JSON. |
 | GET | `/checkout?cart=<base64 JSON>&customer_email=…` | Validates every item against the server catalog, creates a Stripe Checkout Session (hosted by Stripe), 303-redirects to it. |
 | POST | `/webhook` | Verifies `Stripe-Signature` (HMAC-SHA256, 5-minute tolerance), acknowledges `checkout.session.completed` / `async_payment_succeeded`. Logs IDs only. |
+| GET | `/donate` | Branded PRML Loop Station donation page (self-contained HTML: inline CSS, inline JS, approved fonts, Stripe.js). |
+| GET | `/donate/config` | Public config only: Stripe publishable key + amount rules. Never returns the secret key. |
+| POST | `/donate/session` | Body `{ "amountCents": 2500 }` (integer 100..100000). Creates an embedded Stripe Checkout Session and returns `{ clientSecret, sessionId }`. |
+| GET | `/donate/thanks` | Branded thank-you page, used as the Session `return_url`. Static; it does not verify the payment. |
+| GET | `/donate/fonts/<name>` | The three approved PRML font files, proxied same-origin from prmlrecords.com (allowlist; no path traversal). |
 
 Cart input shape (same as the site's `main.js`):
 `[{ "name": "TAP CARD — Charcoal", "price": "29.99", "qty": 1 }]` (base64 of UTF-8 JSON).
+
+## Loop Station donations
+
+- `GET /donate` is the branded page for Loop Station: $5 / $10 / $25 / $50
+  presets plus a custom amount ($1 to $1,000), one primary CTA, and an embedded
+  Stripe Checkout form mounted in a branded container. Palette, fonts and the
+  button/window treatment mirror `loop-station/landing.css` and `brand.json`.
+- `POST /donate/session` validates the amount server-side, then sends
+  `mode=payment`, `ui_mode=embedded`, `submit_type=donate`,
+  `line_items[0][price_data][*]` (`usd`, `PRML Loop Station Donation`,
+  `unit_amount=<amountCents>`, `quantity=1`), `metadata[kind]=donation`,
+  `metadata[campaign]=loop_station`, `metadata[source]=donation_page`, and
+  `return_url=https://checkout.prmlrecords.com/donate/thanks?session_id={CHECKOUT_SESSION_ID}`
+  to `https://api.stripe.com/v1/checkout/sessions` with the Worker's secret key.
+  Invalid amounts are rejected with 400 before Stripe is called; a missing key
+  returns 503; Stripe errors return a generic 502.
+- Client mounting uses Stripe.js `https://js.stripe.com/v3/` and
+  `stripe.initEmbeddedCheckout({ fetchClientSecret })`, with a runtime fallback
+  to `createEmbeddedCheckoutPage` if Stripe renames the method again. The API
+  version note: this live account's default predates `2026-03-25.dahlia`
+  (sessions report `ui_mode=hosted`), so `ui_mode=embedded` is the correct
+  value today; the new API version uses `ui_mode=embedded_page`.
+- Fonts: the live site sends no `Access-Control-Allow-Origin` header, so
+  cross-origin `@font-face` loads from prmlrecords.com are blocked. The page
+  therefore loads the same three files from `/donate/fonts/*`, which the Worker
+  fetches from `https://prmlrecords.com/loop-station/fonts/` and caches. The
+  logo loads directly from `https://prmlrecords.com/assets/logo.svg` (an
+  `<img>` does not need CORS). If CORS is added on the site later, the
+  `@font-face` URLs can point at prmlrecords.com directly.
+- The thank-you page is reached through Stripe's `return_url` redirect. It does
+  not call Stripe to verify the Session, so the Stripe receipt, the webhook log
+  and the Stripe Dashboard remain the payment records.
+- Never expose `STRIPE_SECRET_KEY` in a response, page or log. `/donate/config`
+  only returns `STRIPE_PUBLISHABLE_KEY` after checking it starts with `pk_`.
 
 ## Pricing and safety
 
@@ -36,6 +75,11 @@ Set as Worker secrets (never commit):
   Stripe only mints API keys in the Dashboard; the CLI cannot create them.
 - `STRIPE_WEBHOOK_SECRET` — signing secret for the Worker `/webhook` endpoint.
 - `SITE_URL` — plain var, default `https://prmlrecords.com` (set in `wrangler.toml`).
+- `STRIPE_PUBLISHABLE_KEY`: plain var (not a secret), the public `pk_` key for
+  Embedded Checkout. **Set at deploy** or `/donate` shows a visible "donations
+  unavailable" state instead of a broken form.
+- `DONATE_RETURN_URL`: optional plain var override for the Stripe `return_url`;
+  defaults to `https://checkout.prmlrecords.com/donate/thanks?session_id={CHECKOUT_SESSION_ID}`.
 
 ## Deploy
 
@@ -66,9 +110,16 @@ with `main_module: index.js`. Currently deployed (2026-12-29) as **`prml-checkou
 
 ## Tests
 
-`node test.mjs` — 12 tests: catalog mapping, totals, unknown item, tampered price,
-empty cart/bad qty, missing key 503, session creation + redirect, safe error,
-health, webhook valid/bad/stale signature.
+`node test.mjs`: 24 tests. The original 12 cover catalog mapping, totals,
+unknown item, tampered price, empty cart/bad qty, missing key 503, session
+creation + redirect, safe error, health, and webhook valid/bad/stale signature.
+The 12 donation tests cover amount validation (accept/reject), the branded
+`/donate` and `/donate/thanks` pages (logo, fonts, palette, legal footer,
+retired-hex and em-dash guards, Stripe wiring), `/donate/config` (publishable
+key only, secret never echoed), session creation (embedded mode, metadata,
+amount, return_url, auth, idempotency), amount validation before Stripe, 503
+without a key, generic 502 on Stripe errors, 405 methods, and the allowlisted
+font proxy.
 
 ## Limits
 
