@@ -15,5 +15,8 @@ services:
         source: /blog
         destination: /blog/index.html
       - type: rewrite
+        source: /taktuk
+        destination: /taktuk.html
+      - type: rewrite
         source: /*
         destination: /index.html
